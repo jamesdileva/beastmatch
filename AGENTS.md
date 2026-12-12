@@ -47,10 +47,11 @@ Status section with actuals vs plan — keep it updated).
 
 ## Current order of work
 
-Step 1 sweeps/sensitivity (done) → **R1-lite** (research only the
-tornado-flagged stats: rat bite throughput, human HP/screening semantics,
-gator damage; hawk dive mechanics) → Sprint 3 process-pool runner →
-Sprint 1 data layer / Sprint 4 frontend. See roadmap Status for detail.
+Step 1 sweeps/sensitivity (done) → R1-lite (done: rat/gator/hawk flagged
+stats researched; human HP/screening is a documented modeling decision) →
+**Sprint 3 process-pool runner** (also forces the deferred Sprint 0
+packaging spike) → Sprint 1 data layer / Sprint 4 frontend.
+See roadmap Status for detail. Repo: https://github.com/jamesdileva/beastmatch
 
 ## Commands
 

@@ -1,0 +1,59 @@
+# Researched sources for species stats (R1-lite, 2026-12-12).
+# Only works actually read during R1-lite appear here. YAML stats reference
+# these ids in their `source` field. See docs/modeling-guide.md for how
+# each measurement was converted into a game stat.
+
+sources:
+  - id: src_rat_bite_broyde2021
+    title: "Evolutionary biomechanics: hard tissues and soft evidence?"
+    citation: "Broyde S. et al. (2021). Proceedings of the Royal Society B 288: 2020.2809."
+    url: "https://eprints.whiterose.ac.uk/id/eprint/170326/1/Manuscript_FINAL.pdf"
+    notes: "Muscle-property-based models from measured anatomy gave maximal static incisor bite forces of 47.9 N (guinea pig), 56.8 N (rat), 70.2 N (squirrel). Model-based estimate for rat incisor bite ~57 N; used for rat damage_per_hit band (shallow puncture ~1 HP)."
+
+  - id: src_rat_molar_winkler2024
+    title: "Tooth eruption status and bite force determine dental microwear texture gradients in albino rats"
+    citation: "Winkler D.E. et al. Anatomical Record. DOI: 10.1002/ar.25595 (PMC13431919)."
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13431919/"
+    notes: "Lever-arm estimates from jaw muscle cross-sectional areas in young female rats: molar bite forces ~10-20 N by tooth position (M3 ~1.4x M1). Lower than incisor model above; contributes to low confidence on rat damage conversion."
+
+  - id: src_rat_wound_tsokos1999
+    title: "Skin and soft tissue artifacts due to postmortem damage caused by rodents"
+    citation: "Tsokos M. et al. (1999). Forensic Science International 105(3)."
+    url: "https://pubmed.ncbi.nlm.nih.gov/10533277/"
+    notes: "Forensic case series: rodent incisor bites produce circular, finely serrated soft-tissue lacerations with parallel incisor marks. Supports banding rat bites as shallow punctures that break skin but are depth-limited vs thick hide."
+
+  - id: src_gator_bite_erickson2012
+    title: "Insights into the Ecology and Evolutionary Success of Crocodilians Revealed through Bite-Force and Tooth-Pressure Experimentation"
+    citation: "Erickson G.M. et al. (2012). PLoS ONE 7(3): e31781. DOI: 10.1371/journal.pone.0031781."
+    url: "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0031781"
+    notes: "Measured adult bite forces across all 23 extant crocodilian species. Alligator mississippiensis taxon representative: molariform 5,117 N (range 2,442-9,452 N) at mean body mass 142 kg (range 47-297 kg), caniniform 3,340 N. Bite force scales as body mass^0.708; at 230 kg -> ~7.2 kN molariform, ~4.7 kN caniniform. Tooth pressures (hundreds of MPa) exceed bone shear strength 65-71 MPa. Basis for gator damage_per_hit=70 catastrophic-crush band."
+
+  - id: src_gator_bite_erickson2004
+    title: "Comparison of bite-force performance between long-term captive and wild American alligators"
+    citation: "Erickson G.M., Lappin A.K., Parker T., Vliet K.A. (2004). Journal of Zoology 262. DOI: 10.1017/S0952836903004400."
+    url: "https://doi.org/10.1017/S0952836903004400"
+    notes: "Wild A. mississippiensis bite forces ranged 217-13,172 N across sizes; captive vs wild indistinguishable when standardized to body mass. Corroborates Erickson 2012 scaling used in modeling guide."
+
+  - id: src_hawk_strike_goslow1971
+    title: "The Attack and Strike of Some North American Raptors"
+    citation: "Goslow G.E. Jr. (1971). The Auk 88(4): 815-827."
+    url: "https://digitalcommons.usf.edu/cgi/viewcontent.cgi?article=19252&context=auk"
+    notes: "Cinematographic strike kinematics incl. Buteo jamaicensis: feet velocity ~650 cm/s at impact in short strikes, toes extend ~12 ms pre-contact and close 22-32 ms post-contact; red-tails slower than accipiters/falcons. Popular '120 mph red-tail stoop' claims not supported by this measurement; not used. Travel/flight speed in our model remains modeled."
+
+  - id: src_hawk_hunt_orde1977
+    title: "Hunting Techniques and Predatory Efficiency of Nesting Red-tailed Hawks"
+    citation: "Orde C.J., Harrell B.E. (1977). Journal of Raptor Research 11(4), article 2."
+    url: "https://digitalcommons.usf.edu/cgi/viewcontent.cgi?article=1330&context=jrr"
+    notes: "545.5 h observation, 169 strikes, 78.8% overall success vs small prey; techniques: perch (1-14 m), direct flight (15-150 m), soaring closed-wing dive. Perch strikes most successful. Arena p_hit_base lowered 0.6->0.45 as modeled adjustment for large alert targets."
+
+  - id: src_hawk_grip_ward2002
+    title: "Functional Morphology of Raptor Hindlimbs: Implications for Resource Partitioning"
+    citation: "Ward A.B., Weigl P.D., Conroy R.M. (2002). The Auk 119(4): 1052-1063."
+    url: "https://home.adelphi.edu/~aw17333/Ward_Lab/Publications_files/Ward%20et%20al.%202002.pdf"
+    notes: "Live-bird grip force via hydraulic perches. Buteo jamaicensis (mean mass 1,358 g, range 1,112-1,509 g): mean grip force 72.3 N (range 32.3-122.6 N), max outforce 85.3 N. Basis for hawk mass 1.35 kg and damage band (talon puncture + constriction)."
+
+  - id: src_hawk_grip_sustaita2010
+    title: "In vivo bite and grip forces, morphology and prey-killing behavior of North American accipiters and falcons"
+    citation: "Sustaita D., Hertel F. (2010). Journal of Experimental Biology 213(15): 2617-2628."
+    url: "https://journals.biologists.com/jeb/article/213/15/2617/9715/In-vivo-bite-and-grip-forces-morphology-and-prey"
+    notes: "Accipiter hawks grip harder than falcons mass-adjusted (falcons bite harder). Hawks kill primarily with feet (thoracic compression/suffocation). Supports modeling hawk damage as talon grip effect, not dive impact shock."

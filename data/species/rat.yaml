@@ -7,8 +7,8 @@ stats:
   hp:             {value: 6,     unit: hp,   source: null, confidence: low, note: "modeled, not measured"}
   flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: ""}
   pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
-  damage_per_hit: {value: 1.0,   unit: hp,   source: null, confidence: low, note: "bite wound severity proxy"}
-  attack_rate:    {value: 1.5,   unit: hz,   source: null, confidence: low, note: "repeated bites per second in contact"}
+  damage_per_hit: {value: 1.0,   unit: hp,   source: "src_rat_bite_broyde2021;src_rat_molar_winkler2024;src_rat_wound_tsokos1999", confidence: low, note: "incisor bite modeled ~57N (Broyde2021); molar estimates lower 10-20N (Winkler2024, young females); shallow puncture band ~1HP on human-100 scale; conversion confidence low"}
+  attack_rate:    {value: 1.5,   unit: hz,   source: null, confidence: low, note: "repeated bites/sec in contact; modeled - no direct throughput measurement; Step1 tornado: damage x rate x p_hit combined is top driver"}
   reach_m:        {value: 0.05,  unit: m,    source: null, confidence: med, note: ""}
   speed_sprint_mps: {value: 3.5, unit: m/s,  source: null, confidence: med, note: ""}
   footprint_m2:   {value: 0.01,  unit: m2,   source: null, confidence: med, note: ""}

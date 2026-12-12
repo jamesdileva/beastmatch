@@ -37,7 +37,7 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 | Sprint | Actual | Notes |
 |--------|--------|-------|
 | 0 | ~15% | Scaffold only; packaging/perf/render spikes + `spike-results.md` still owed |
-| R1 | ~30% | Schema + provenance skeleton; no researched values, modeling guide, or `sources.yaml` yet |
+| R1 | R1-lite done | Tornado-flagged stats researched (`docs/modeling-guide.md`, `data/sources.yaml`): rat bite ~57 N modeled (damage band retained), gator damage 45→70 (Erickson 2012 ~7.2 kN @230 kg), hawk p_hit 0.6→0.45 / mass 1.35 kg (Ward 2002, Orde 1977, Goslow 1971). Full R1 for remaining species/stats still owed |
 | 1 | ~25% | Pydantic + YAML loader only; no DB/profiles/API (deliberate MVP skip, creates profile-branching debt) |
 | 2 | ~85% | Tier A + CLI done (`python -m beastmatch`, scenario YAML supported); golden-seed test added in Step 1 |
 | 3 | ~40% | Wilson + sequential Monte Carlo + solver done; process pool, API/SSE, persistence, ECDF/casualty bands owed |
@@ -46,8 +46,11 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 | 9 | ~20% | README/JSON export exist; no logging/settings/clean-machine test |
 
 **Agreed next order:** Step 1 (done) → R1-lite targeted at tornado-flagged stats
-(rat bite throughput, human HP/screening, gator damage) → Sprint 3 process-pool
-runner (which also forces the deferred Sprint 0 packaging spike).
+(done: rat/gator/hawk; human HP kept as documented modeling decision) →
+Sprint 3 process-pool runner (which also forces the deferred Sprint 0
+packaging spike). Repo: https://github.com/jamesdileva/beastmatch —
+per-sprint workflow in `AGENTS.md` (plan/scope → implement → verify →
+document → commit + push).
 
 ---
 

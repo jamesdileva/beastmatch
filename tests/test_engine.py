@@ -225,24 +225,38 @@ def test_tornado_small(species_map):
 
 
 def test_golden_seed_regression(species_map):
-    """Pinned outcome for tier-a-0.2.0. If this fails, rules changed:
-    bump ENGINE_VERSION intentionally and re-pin (see implementation.md:443)."""
+    """Pinned outcome for tier-a-0.2.0 + R1-lite stat blocks. If this fails,
+    rules OR researched stats changed: bump ENGINE_VERSION (rules) or re-pin
+    with a note (stats) — never silently (see implementation.md:443).
+    Re-pinned 2026-12-12 for R1-lite: gator damage 45->70, hawk p_hit 0.6->0.45."""
     cfg = build_meme_scenario(("lion", "gorilla"))
     result = tier_a_run(cfg, species_map, run_rngs(7, 1)[0], record_timeline=False)
     assert result.outcome == "attackers_win"
-    assert result.duration_s == pytest.approx(26.25, abs=0.26)
+    assert result.duration_s == pytest.approx(26.5, abs=0.26)
     assert result.survivors_by_species == {
         "human": 0,
-        "lion": 3,
-        "gorilla": 5,
-        "hawk": 36,
+        "lion": 4,
+        "gorilla": 4,
+        "hawk": 34,
         "gator": 10,
         "bear": 3,
         "bull": 7,
         "hunter": 1,
-        "wolf": 14,
+        "wolf": 13,
         "rat": 10000,
     }
+
+
+def test_source_references_resolve():
+    root = Path(__file__).resolve().parent.parent
+    defined = {entry["id"] for entry in yaml.safe_load((root / "data" / "sources.yaml").read_text(encoding="utf-8"))["sources"]}
+    referenced = set()
+    for defn in load_species_defs().values():
+        for stat in defn.stats.values():
+            if stat.source:
+                referenced.update(part.strip() for part in stat.source.split(";"))
+    assert referenced, "expected at least one sourced stat after R1-lite"
+    assert referenced <= defined, f"dangling source references: {sorted(referenced - defined)}"
 
 
 def test_example_scenario_yaml_loads():

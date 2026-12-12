@@ -39,7 +39,7 @@ tests/             engine unit/property tests
 
 ## Step 1 findings (sensitivity + sweeps, engine tier-a-0.2.0)
 
-Tornado on hawk+rat (base 68%, n=100/point, ±50% one-at-a-time;
+Tornado on hawk+rat (base 68% *pre-R1 stats*, n=100/point, ±50% one-at-a-time;
 `sensitivity-hawk-rat.json`):
 
 | Driver | Swing (win-rate pp) |
@@ -57,6 +57,17 @@ Sweeps: rat-defender win rate vs rat aggression is 0% at ≤0.25, 18% at 0.5,
 **R1 research priority:** rat bite throughput (damage × rate × hit chance
 as one modeling question), human HP/screening semantics, then gator damage.
 Rat HP needs no research for Tier A outcomes.
+
+**R1-lite (done, `docs/modeling-guide.md` + `data/sources.yaml`):**
+rat damage retained at 1.0 (incisor bite modeled ~57 N, Broyde 2021;
+attack rate/p_hit remain modeled — the throughput uncertainty is now
+documented, not hidden); gator damage 45 → **70** (Erickson 2012:
+5,117 N @142 kg scaling to ~7.2 kN @230 kg, pressures ≫ bone shear);
+hawk p_hit 0.6 → **0.45** and mass 1.2 → 1.35 kg (Ward 2002 grip ~72 N;
+Orde 1977 strike success is vs small prey; Goslow 1971 shows red-tails
+are no 120-mph stoop specialists). Post-R1 solver (n=100, seed 42):
+gator+rat #1 at 94%, hawk+rat 68% → 57%. Human HP/screening kept as an
+explicit modeling decision + Sprint 7 calibration item.
 
 ## Model notes (v0.1 simplifications)
 

@@ -4,7 +4,7 @@ category: human
 icon: human
 stats:
   mass_kg:        {value: 70,    unit: kg,   source: null, confidence: med, note: "placeholder median adult"}
-  hp:             {value: 100,   unit: hp,   source: null, confidence: low, note: "human-scale baseline; all HPs modeled relative to this"}
+  hp:             {value: 100,   unit: hp,   source: null, confidence: low, note: "scale anchor, not a measurement; all HPs modeled relative to this. Step1 tornado: #2 outcome driver (51pp swing); Tier A v1 has no defender screening - see docs/modeling-guide.md section 5"}
   flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: "unarmed, unarmored"}
   pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
   damage_per_hit: {value: 1.0,   unit: hp,   source: null, confidence: low, note: "nominal only; attack_rate 0 in v1 (unarmed)"}

@@ -3,19 +3,19 @@ name: Hawk
 category: bird
 icon: hawk
 stats:
-  mass_kg:        {value: 1.2,   unit: kg,   source: null, confidence: med, note: "red-tailed hawk scale (placeholder)"}
+  mass_kg:        {value: 1.35,  unit: kg,   source: src_hawk_grip_ward2002, confidence: med, note: "red-tailed hawk mean 1358g (range 1112-1509g) in Ward2002 live grip-force study"}
   hp:             {value: 18,    unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: ""}
   pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
-  damage_per_hit: {value: 5.0,   unit: hp,   source: null, confidence: low, note: "dive strike + talons proxy"}
-  attack_rate:    {value: 1.0,   unit: hz,   source: null, confidence: low, note: "strikes per second while diving; duty cycle applied"}
+  damage_per_hit: {value: 5.0,   unit: hp,   source: "src_hawk_grip_ward2002;src_hawk_grip_sustaita2010", confidence: low, note: "talon puncture + thoracic compression; live red-tail grip ~72N (Ward2002); hawks kill with feet not impact shock (Sustaita2010); conversion confidence low"}
+  attack_rate:    {value: 1.0,   unit: hz,   source: null, confidence: low, note: "strikes/sec while diving; hit_and_run duty cycle modeled (no direct sustained-combat cycle measurement in sources)"}
   reach_m:        {value: 0.3,   unit: m,    source: null, confidence: low, note: ""}
-  speed_sprint_mps: {value: 25.0, unit: m/s, source: null, confidence: med, note: "flight speed; arrival model uses this"}
+  speed_sprint_mps: {value: 25.0, unit: m/s, source: src_hawk_strike_goslow1971, confidence: low, note: "travel speed modeled; Goslow1971 measured short-strike feet ~6.5m/s at impact, red-tails slower than accipiters/falcons; popular 120mph stoop claims not used"}
   footprint_m2:   {value: 0.08,  unit: m2,   source: null, confidence: low, note: ""}
   radius_m:       {value: 0.3,   unit: m,    source: null, confidence: low, note: "wingspan-ish ring radius"}
   surface_area_m2: {value: 0.35, unit: m2,   source: null, confidence: low, note: ""}
   morale_resolve: {value: 0.5,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
-  p_hit_base:     {value: 0.6,   unit: "-",  source: null, confidence: low, note: "dive accuracy"}
+  p_hit_base:     {value: 0.45,  unit: "-",  source: src_hawk_hunt_orde1977, confidence: low, note: "78.8% strike success vs small prey, mostly perch strikes (Orde1977); lowered from 0.6 for large alert arena targets (modeled adjustment)"}
   targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: ""}
 flags: {can_climb: false, can_fly: true}
 abilities:

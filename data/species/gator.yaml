@@ -3,11 +3,11 @@ name: American Alligator
 category: reptile
 icon: gator
 stats:
-  mass_kg:        {value: 230,   unit: kg,   source: null, confidence: med, note: "large adult (placeholder)"}
+  mass_kg:        {value: 230,   unit: kg,   source: src_gator_bite_erickson2012, confidence: med, note: "large adult; within Erickson2012 A. mississippiensis sample range 47-297kg (mean 142kg)"}
   hp:             {value: 380,   unit: hp,   source: null, confidence: low, note: "modeled durability"}
   flat_armor:     {value: 6,     unit: hp,   source: null, confidence: low, note: "osteoderm hide proxy; key vs rat bites"}
   pct_reduction:  {value: 0.25,  unit: "-",  source: null, confidence: low, note: "thick hide proxy"}
-  damage_per_hit: {value: 45,    unit: hp,   source: null, confidence: low, note: "bite + death roll proxy"}
+  damage_per_hit: {value: 70,    unit: hp,   source: src_gator_bite_erickson2012, confidence: low, note: "scaled molariform bite ~7.2kN at 230kg (5117N@142kg, mass^0.708); tooth pressures >> bone shear 65-71MPa; catastrophic crush band; death roll represented by sweep ability; conversion confidence low"}
   attack_rate:    {value: 0.3,   unit: hz,   source: null, confidence: low, note: "bite attempts per second in contact"}
   reach_m:        {value: 1.0,   unit: m,    source: null, confidence: low, note: ""}
   speed_sprint_mps: {value: 4.0, unit: m/s,  source: null, confidence: med, note: "short land burst"}
