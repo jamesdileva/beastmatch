@@ -40,8 +40,9 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 | R1 | R1-lite done | Tornado-flagged stats researched (`docs/modeling-guide.md`, `data/sources.yaml`): rat bite ~57 N modeled (damage band retained), gator damage 45→70 (Erickson 2012 ~7.2 kN @230 kg), hawk p_hit 0.6→0.45 / mass 1.35 kg (Ward 2002, Orde 1977, Goslow 1971). Full R1 for remaining species/stats still owed |
 | 1 | **Done** | SQLite/SQLAlchemy + versioned migrations (`backend/`), idempotent seed (never overwrites edits), profiles create/clone/edit/reset/export/import with Default immutable, FastAPI `/species` `/profiles` `/formats` `/presets`, `platformdirs` user DB. 7 API/DB tests |
 | 2 | ~85% | Tier A + CLI done (`python -m beastmatch`, scenario YAML supported); golden-seed test added in Step 1 |
-| 3 | ~60% | Process-pool runner done (`beastmatch/runner.py`: chunked, progress, cancel; parallel≡sequential test-enforced; solver flattened across pairs in one pool; 36×1,000 runs in 96.5s on 12 cores). Still owed: API/SSE, DB persistence, survival ECDF/casualty bands |
-| 4–7 | 0% | Frontend, Tier B, Arena, calibration harness not started (Tier A fit knobs only) |
+| 3 | ~85% | Process-pool runner + API completion done: scenarios/batches/solver jobs persisted (schema v2), SSE progress, cancel/delete, JSON/CSV export (36×1,000 in 96.5s on 12 cores). Still owed: casualty bands (survival histogram is client-side from runs) |
+| 4 | **Done (Milestone 1)** | Svelte+TS SPA served by FastAPI: Solver pick-2/run-all-36 + heatmap, batch results w/ assumptions drawer, Species Library edit/clone, batch history. Packaged build includes UI (frozen exe smoke incl. parallel batch PASS) |
+| 5–7 | 0% | Tier B, Arena, calibration harness not started (Tier A fit knobs only; perf/render spikes owed first) |
 | 8 | ~25% + Step 1 | **Step 1 pulled Sprint 8's sweeps/sensitivity forward**: tornado says rat throughput + human HP drive outcomes (see README). Break-even queries work via CLI. `attackers_allied` still inert; FFA reporting owed |
 | 9 | ~20% | README/JSON export exist; no logging/settings/clean-machine test |
 
@@ -49,8 +50,8 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 (done: rat/gator/hawk; human HP kept as documented modeling decision) →
 Sprint 3 process-pool runner (done) → Sprint 1 data layer (done, incl.
 packaging spike same-machine PASS — see `spike-results.md`) →
-**Sprint 4 frontend shell + Sprint 3 API completion** (scenarios/batches/
-SSE/persistence) → Sprint 5 Tier B (perf/render spikes first).
+Sprint 4 frontend + Sprint 3 API completion (done — **Milestone 1 reached**) →
+**Sprint 5 Tier B** (perf spike + render spike first, per Sprint 0 exit criteria).
 Repo: https://github.com/jamesdileva/beastmatch — per-sprint workflow in
 `AGENTS.md` (plan/scope → implement → verify → document → commit + push).
 

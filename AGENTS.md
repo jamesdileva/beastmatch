@@ -51,8 +51,9 @@ Step 1 sweeps/sensitivity (done) → R1-lite (done: rat/gator/hawk flagged
 stats researched; human HP/screening is a documented modeling decision) →
 Sprint 3 process-pool runner (done) → Sprint 1 data layer (done: SQLite/
 profiles/API in `backend/`, packaging spike same-machine PASS) →
-**Sprint 4 frontend** (incl. Sprint 3 API completion: scenarios/batches/
-SSE/persistence). See roadmap Status for detail. Repo:
+Sprint 4 frontend (done: Svelte SPA in `frontend/`, scenarios/batches/
+SSE/persistence API, packaged build includes UI) → **Sprint 5 Tier B**
+(perf + render spikes first). See roadmap Status for detail. Repo:
 https://github.com/jamesdileva/beastmatch
 
 ## Commands
@@ -66,6 +67,10 @@ python -m beastmatch solver --n 100 --seed 42 --out solver-results.json
 python -m beastmatch sensitivity --defenders hawk,rat --n 100 --seed 42
 python -m beastmatch sweep-aggression --defenders hawk,rat --species rat --n 100
 python -m beastmatch sweep-count --defender lion --defender-count 4 --attacker rat --n 100
+python -m backend --port 8000
+npm --prefix frontend run dev        # vite dev server (proxies /api to :8000)
+npm --prefix frontend run build      # builds SPA into backend/static (gitignored)
+npm --prefix frontend run check      # svelte-check
 ```
 
 ## Commit style

@@ -113,6 +113,7 @@ def solve_meme(
     workers: int = 1,
     chunk_size: int | None = None,
     progress_callback=None,
+    on_pair_complete=None,
 ) -> list[dict]:
     """Run every defender pair with a shared seed base; return ranked rows.
 
@@ -128,8 +129,10 @@ def solve_meme(
     rows: list[dict] = []
     if workers <= 1:
         for pair, cfg in zip(pairs, cfgs, strict=True):
-            _results, summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
+            pair_results, summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
             rows.append(_solver_row(pair, cfg, summary))
+            if on_pair_complete:
+                on_pair_complete(pair, cfg, pair_results, summary)
             if progress_callback:
                 progress_callback(len(rows) * n_runs, len(pairs) * n_runs)
     else:
@@ -163,7 +166,10 @@ def solve_meme(
             pair_results: list = []
             for chunk_idx in range(len(chunk_indices(n_runs, size))):
                 pair_results.extend(by_pair_chunk[(pair_idx, chunk_idx)])
-            rows.append(_solver_row(pair, cfg, summarize_batch(pair_results)))
+            summary = summarize_batch(pair_results)
+            rows.append(_solver_row(pair, cfg, summary))
+            if on_pair_complete:
+                on_pair_complete(pair, cfg, pair_results, summary)
 
     rows.sort(key=lambda r: (-r["win_rate"], r["defenders"]))
     for rank, row in enumerate(rows, start=1):

@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from backend import services
 from backend.app import create_app
-from backend.db import get_schema_version, init_database
+from backend.db import SCHEMA_VERSION, get_schema_version, init_database
 from backend.seed import seed_database
 
 
@@ -30,11 +30,11 @@ def _rat_damage(species_payload) -> float:
 def test_migration_up_and_version(session_factory):
     with session_factory() as session:
         engine = session.get_bind()
-    assert get_schema_version(engine) == 1
+    assert get_schema_version(engine) == SCHEMA_VERSION
     # running migrations again is a no-op
     from backend.db import run_migrations
 
-    assert run_migrations(engine) == 1
+    assert run_migrations(engine) == SCHEMA_VERSION
 
 
 def test_seed_idempotent_and_preserves_edits(session_factory):
@@ -58,7 +58,7 @@ def test_seed_idempotent_and_preserves_edits(session_factory):
 def test_health_and_species_provenance(client):
     health = client.get("/health")
     assert health.status_code == 200
-    assert health.json()["schema_version"] == 1
+    assert health.json()["schema_version"] == SCHEMA_VERSION
 
     species = client.get("/api/species").json()
     assert len(species) == 10

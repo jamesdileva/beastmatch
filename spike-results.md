@@ -7,6 +7,7 @@
 - Frozen smoke (temp DB via `--db-path`): launcher picked a free port, `GET /health` → `{status: ok, engine_version: tier-a-0.2.0, schema_version: 1}`, `GET /api/species` → 10 seeded species from bundled data, `GET /` → 200 static placeholder.
 - Unfrozen launcher (`python packaging/launcher.py`) verified the same way.
 - Notes: spec paths anchored via `SPECPATH`; `sys.path` bootstrap needed when running the launcher by path unfrozen. Frozen process-pool batch execution not yet exercised (no batch API until Sprint 3-api/Sprint 4) — `freeze_support()` is wired in launcher and CLI entry.
+- **Update (Sprint 4):** rebuilt with the built SPA bundled (`npm --prefix frontend run build` first — `backend/static/` is gitignored build output). Frozen smoke re-verified: `/` serves the SPA, `/api/meme/counts` OK, and a **parallel batch through the frozen exe completed** (`POST /api/batches` n=5 workers=auto → done), proving frozen multiprocessing spawn. Schema now v2.
 - Still owed: clean-machine/VM install test (Sprint 9).
 
 ## Tier B perf spike: NOT DONE

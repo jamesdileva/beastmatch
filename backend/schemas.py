@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from beastmatch.config import Confidence, StatValue
+from beastmatch.config import Confidence, ScenarioConfig, StatValue
 
 
 class ProfileCreate(BaseModel):
@@ -44,3 +44,27 @@ class ProfileImport(BaseModel):
     name: str = Field(min_length=1)
     parent_id: int | None = None
     species: list[SpeciesImport]
+
+
+class ScenarioCreate(BaseModel):
+    name: str = ""
+    config: ScenarioConfig
+
+
+class BatchCreate(BaseModel):
+    scenario_id: int | None = None
+    config: ScenarioConfig | None = None
+    profile_id: int | None = None
+    tier: str = "A"
+    n_runs: int = Field(default=200, ge=1, le=200000)
+    seed: int = 42
+    workers: int = Field(default=0, ge=0, description="0 = auto (CPUs-1)")
+
+
+class SolverCreate(BaseModel):
+    profile_id: int | None = None
+    n_runs: int = Field(default=200, ge=1, le=50000)
+    seed: int = 42
+    preset: str = "meme_canon"
+    targeting: str = "nearest"
+    aggression_overrides: dict[str, float] = Field(default_factory=dict)

@@ -1,0 +1,179 @@
+<script lang="ts">
+  import * as echarts from "echarts";
+  import { onDestroy, onMount } from "svelte";
+  import {
+    batchExportURL,
+    cancelBatch,
+    getBatch,
+    getScenario,
+    listProfiles,
+    listRuns,
+    listSpecies,
+    pct,
+    subscribeJob,
+  } from "./api";
+  import type { Batch, Profile, RunRow, ScenarioPayload, SpeciesDef } from "./types";
+
+  export let batchId: number;
+  export let onBack: (() => void) | undefined = undefined;
+
+  let batch: Batch | null = null;
+  let runs: RunRow[] = [];
+  let scenario: ScenarioPayload | null = null;
+  let species: SpeciesDef[] = [];
+  let profiles: Profile[] = [];
+  let error = "";
+  let liveDone = 0;
+  let chartEl: HTMLDivElement;
+  let chart: any = null;
+  let unsubscribe: (() => void) | null = null;
+
+  $: profileName = profiles.find((p) => p.id === batch?.profile_id)?.name ?? "—";
+  $: lowConfidence = (() => {
+    if (!scenario) return [] as string[];
+    const inScenario = new Set<string>();
+    for (const side of scenario.config.sides ?? []) {
+      for (const g of side.groups ?? []) inScenario.add(g.species);
+    }
+    if (scenario.config.sides?.[0]?.include_you) inScenario.add("human");
+    const out: string[] = [];
+    for (const sp of species) {
+      if (!inScenario.has(sp.slug)) continue;
+      for (const [key, stat] of Object.entries(sp.stats)) {
+        if (stat.confidence === "low") out.push(`${sp.slug}.${key}`);
+      }
+    }
+    return out;
+  })();
+
+  async function load() {
+    try {
+      batch = await getBatch(batchId);
+      scenario = await getScenario(batch.scenario_id);
+      profiles = await listProfiles();
+      species = await listSpecies(batch.profile_id ?? undefined);
+      if (batch.status === "done" || batch.status === "cancelled") {
+        if (batch.runs_count > 0) {
+          runs = await listRuns(batchId, Math.min(batch.runs_count, 10000));
+          renderHistogram();
+        }
+      } else {
+        unsubscribe?.();
+        unsubscribe = subscribeJob(
+          "batches",
+          batchId,
+          (snap) => (liveDone = snap.done),
+          () => void load(),
+        );
+      }
+    } catch (e) {
+      error = String(e);
+    }
+  }
+
+  function renderHistogram() {
+    const values = runs.map((r) => r.you_survival_s).filter((v): v is number => v !== null);
+    if (!chartEl || values.length === 0) return;
+    chart ??= echarts.init(chartEl);
+    const max = Math.max(...values);
+    const bins = 20;
+    const width = max > 0 ? max / bins : 1;
+    const counts = new Array(bins).fill(0);
+    for (const v of values) {
+      const idx = Math.min(bins - 1, Math.floor(v / width));
+      counts[idx] += 1;
+    }
+    chart.setOption({
+      backgroundColor: "transparent",
+      textStyle: { color: "#e8eaf0" },
+      tooltip: {},
+      grid: { left: 50, right: 16, top: 24, bottom: 44 },
+      xAxis: {
+        type: "category",
+        name: "your survival (s)",
+        data: counts.map((_, i) => `${Math.round(i * width)}`),
+        axisLabel: { color: "#9aa3b2" },
+      },
+      yAxis: { type: "value", name: "runs", axisLabel: { color: "#9aa3b2" }, splitLine: { lineStyle: { color: "#333948" } } },
+      series: [{ type: "bar", data: counts, itemStyle: { color: "#e8b34b" } }],
+    });
+  }
+
+  async function doCancel() {
+    await cancelBatch(batchId);
+    await load();
+  }
+
+  onMount(load);
+  onDestroy(() => unsubscribe?.());
+</script>
+
+{#if error}<p class="error">{error}</p>{/if}
+
+{#if onBack}<button on:click={onBack}>← Back</button>{/if}
+
+{#if !batch}
+  <p class="muted">Loading batch #{batchId}…</p>
+{:else}
+  <div class="card">
+    <h2>Batch #{batch.id} — {batch.scenario_name ?? batch.scenario_format}</h2>
+    <p class="muted">
+      status: <strong>{batch.status}</strong> · tier {batch.tier} · profile {profileName} · n={batch.n_runs} ·
+      seed={batch.base_seed} · engine {batch.engine_version || "—"}
+    </p>
+    {#if batch.status === "queued" || batch.status === "running"}
+      <progress value={liveDone || batch.runs_count} max={batch.n_runs} />
+      <p class="muted">{liveDone}/{batch.n_runs} runs…</p>
+      <button class="danger" on:click={doCancel}>Cancel batch</button>
+    {:else if batch.error}
+      <p class="error">{batch.error}</p>
+    {/if}
+
+    {#if batch.summary}
+      <div class="stat-grid">
+        <div>
+          <div class="label">Defender win rate</div>
+          <div class="big-stat">{pct(batch.summary.defender_win_rate)}</div>
+          <div class="muted">95% CI {pct(batch.summary.defender_win_ci[0])} – {pct(batch.summary.defender_win_ci[1])}</div>
+        </div>
+        <div>
+          <div class="label">Your survival (mean / median)</div>
+          <div class="big-stat">
+            {batch.summary.you_survival_mean_s?.toFixed(0) ?? "—"}s
+            <span class="muted">/ {batch.summary.you_survival_median_s?.toFixed(0) ?? "—"}s</span>
+          </div>
+        </div>
+        <div>
+          <div class="label">Outcomes</div>
+          <div>
+            {#each Object.entries(batch.summary.outcomes) as [k, v]}<div>{k}: {v}</div>{/each}
+          </div>
+        </div>
+      </div>
+      <div bind:this={chartEl} style="width:100%;height:280px;margin-top:1rem" />
+    {:else if batch.status === "done" || batch.status === "cancelled"}
+      <p class="muted">No persisted runs (batch was cancelled before any chunk completed, or errored).</p>
+    {/if}
+
+    <p style="margin-top:1rem">
+      <a href={batchExportURL(batch.id, "json")} target="_blank" rel="noreferrer">Export JSON</a>
+      ·
+      <a href={batchExportURL(batch.id, "csv")} target="_blank" rel="noreferrer">Export runs CSV</a>
+    </p>
+
+    <details style="margin-top:0.8rem">
+      <summary>Assumptions &amp; reproducibility</summary>
+      <p class="muted">
+        Conditional on this stat profile + model, not biological truth. Engine: {batch.engine_version} · preset:
+        {scenario?.config?.rules?.preset ?? "—"} · targeting: {scenario?.config?.rules?.targeting ?? "—"} · config hash:
+        {scenario?.config_hash ?? "—"}
+      </p>
+      {#if lowConfidence.length}
+        <p class="muted">
+          Low-confidence stats in play ({lowConfidence.length}): {lowConfidence.join(", ")}
+        </p>
+      {/if}
+      {#if scenario}<pre class="json">{JSON.stringify(scenario.config, null, 2)}</pre>{/if}
+    </details>
+  </div>
+{/if}

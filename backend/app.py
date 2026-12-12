@@ -6,19 +6,35 @@ Static placeholder page at / until the Sprint 4 frontend lands.
 
 from __future__ import annotations
 
+import asyncio
+import csv
+import io
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from backend import services
-from backend.db import get_schema_version, init_database
-from backend.schemas import ProfileClone, ProfileCreate, ProfileImport, ProfileOut, StatEdit
+from backend.db import BatchRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
+from backend.jobs import JobManager, create_scenario_row
+from backend.schemas import (
+    BatchCreate,
+    ProfileClone,
+    ProfileCreate,
+    ProfileImport,
+    ProfileOut,
+    ScenarioCreate,
+    SolverCreate,
+    StatEdit,
+)
 from backend.seed import seed_database
 from beastmatch import ENGINE_VERSION
+from beastmatch.solver import MEME_COUNTS
 
 FORMATS = [
     {"id": "meme_pick2", "description": "You + 2 chosen defender groups vs the other 7 attacking groups. Solver enumerates all 36 pairs."},
@@ -42,10 +58,20 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     engine, session_factory = init_database(db_path)
     with session_factory() as session:
         seed_database(session)
+        # Jobs interrupted by a server restart can never finish: mark them cancelled.
+        for row_model in (BatchRow, SolverJobRow):
+            session.execute(
+                update(row_model)
+                .where(row_model.status.in_(["queued", "running"]))
+                .values(status="cancelled", error="server restarted")
+            )
+        session.commit()
 
     app = FastAPI(title="Beastmatch", version=ENGINE_VERSION)
     app.state.engine = engine
     app.state.session_factory = session_factory
+    app.state.job_manager = JobManager(session_factory)
+    job_manager: JobManager = app.state.job_manager
 
     def get_session(request: Request) -> Iterator[Session]:
         session = request.app.state.session_factory()
@@ -161,6 +187,276 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/presets")
     def presets():
         return PRESETS
+
+    # -- scenarios / batches / solver (Sprint 3 API completion) -------------------
+
+    def _batch_payload(session: Session, row: BatchRow) -> dict:
+        summary = json.loads(row.summary_json) if row.summary_json else None
+        runs_count = len(session.scalars(select(RunRow.run_idx).where(RunRow.batch_id == row.id)).all())
+        scenario = session.get(ScenarioRow, row.scenario_id)
+        return {
+            "id": row.id,
+            "scenario_id": row.scenario_id,
+            "profile_id": row.profile_id,
+            "solver_id": row.solver_id,
+            "tier": row.tier,
+            "n_runs": row.n_runs,
+            "base_seed": row.base_seed,
+            "engine_version": row.engine_version,
+            "status": row.status,
+            "error": row.error,
+            "started_at": row.started_at,
+            "finished_at": row.finished_at,
+            "created_at": row.created_at,
+            "runs_count": runs_count,
+            "summary": summary,
+            "scenario_name": scenario.name if scenario else None,
+            "scenario_format": scenario.format if scenario else None,
+        }
+
+    def _get_batch(session: Session, batch_id: int) -> BatchRow:
+        row = session.get(BatchRow, batch_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"batch {batch_id} not found")
+        return row
+
+    def _get_scenario(session: Session, scenario_id: int) -> ScenarioRow:
+        row = session.get(ScenarioRow, scenario_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"scenario {scenario_id} not found")
+        return row
+
+    def _scenario_payload(row: ScenarioRow) -> dict:
+        return {
+            "id": row.id,
+            "name": row.name,
+            "format": row.format,
+            "config_hash": row.config_hash,
+            "created_at": row.created_at,
+            "config": json.loads(row.config_json),
+        }
+
+    @app.post("/api/scenarios", status_code=201)
+    def create_scenario(body: ScenarioCreate, session: Session = Depends(get_session)):
+        row = create_scenario_row(session, body.name or body.config.format, body.config)
+        return _scenario_payload(row)
+
+    @app.get("/api/scenarios")
+    def list_scenarios(session: Session = Depends(get_session)):
+        rows = session.scalars(select(ScenarioRow).order_by(ScenarioRow.id.desc())).all()
+        return [
+            {"id": r.id, "name": r.name, "format": r.format, "config_hash": r.config_hash, "created_at": r.created_at}
+            for r in rows
+        ]
+
+    @app.get("/api/scenarios/{scenario_id}")
+    def get_scenario(scenario_id: int, session: Session = Depends(get_session)):
+        return _scenario_payload(_get_scenario(session, scenario_id))
+
+    @app.post("/api/batches", status_code=202)
+    def create_batch(body: BatchCreate, session: Session = Depends(get_session)):
+        if body.tier != "A":
+            raise HTTPException(status_code=400, detail="only Tier A batches are available (Tier B is Sprint 5)")
+        if body.config is not None:
+            scenario = create_scenario_row(session, body.config.format, body.config)
+        elif body.scenario_id is not None:
+            scenario = _get_scenario(session, body.scenario_id)
+        else:
+            raise HTTPException(status_code=400, detail="provide either scenario_id or config")
+        try:
+            profile = services.get_profile(session, body.profile_id) if body.profile_id is not None else services.default_profile(session)
+        except services.NotFoundError as exc:
+            raise _map_errors(exc) from exc
+        batch = BatchRow(
+            scenario_id=scenario.id,
+            profile_id=profile.id,
+            tier="A",
+            n_runs=body.n_runs,
+            base_seed=body.seed,
+            engine_version=ENGINE_VERSION,
+            status="queued",
+        )
+        session.add(batch)
+        session.commit()
+        session.refresh(batch)
+        job_manager.start_batch(batch.id, body.n_runs, workers=body.workers)
+        payload = _batch_payload(session, batch)
+        payload["job"] = job_manager.snapshot("batch", batch.id)
+        return payload
+
+    @app.get("/api/batches")
+    def list_batches(session: Session = Depends(get_session)):
+        rows = session.scalars(select(BatchRow).order_by(BatchRow.id.desc()).limit(200)).all()
+        return [_batch_payload(session, r) for r in rows]
+
+    @app.get("/api/batches/{batch_id}")
+    def get_batch(batch_id: int, session: Session = Depends(get_session)):
+        return _batch_payload(session, _get_batch(session, batch_id))
+
+    @app.get("/api/batches/{batch_id}/runs")
+    def list_runs(batch_id: int, limit: int = 1000, offset: int = 0, session: Session = Depends(get_session)):
+        _get_batch(session, batch_id)
+        limit = max(1, min(limit, 10000))
+        offset = max(0, offset)
+        rows = session.scalars(
+            select(RunRow).where(RunRow.batch_id == batch_id).order_by(RunRow.run_idx).limit(limit).offset(offset)
+        ).all()
+        return [
+            {
+                "run_idx": r.run_idx,
+                "outcome": r.outcome,
+                "duration_s": r.duration_s,
+                "you_survival_s": r.you_survival_s,
+                "stats": json.loads(r.stats_json or "{}"),
+            }
+            for r in rows
+        ]
+
+    @app.post("/api/batches/{batch_id}/cancel")
+    def cancel_batch(batch_id: int, session: Session = Depends(get_session)):
+        batch = _get_batch(session, batch_id)
+        if job_manager.cancel("batch", batch_id):
+            return {"id": batch_id, "status": "cancelling"}
+        raise HTTPException(status_code=409, detail=f"batch {batch_id} is not running (status={batch.status})")
+
+    @app.delete("/api/batches/{batch_id}")
+    def delete_batch(batch_id: int, session: Session = Depends(get_session)):
+        batch = _get_batch(session, batch_id)
+        snap = job_manager.snapshot("batch", batch_id)
+        if snap and snap["status"] in ("queued", "running"):
+            job_manager.cancel("batch", batch_id)
+            return {"id": batch_id, "deleted": False, "status": "cancelling"}
+        session.execute(delete(RunRow).where(RunRow.batch_id == batch_id))
+        session.delete(batch)
+        session.commit()
+        return {"id": batch_id, "deleted": True}
+
+    @app.get("/api/batches/{batch_id}/export")
+    def export_batch(batch_id: int, format: str = "json", session: Session = Depends(get_session)):
+        batch = _get_batch(session, batch_id)
+        payload = _batch_payload(session, batch)
+        scenario = _get_scenario(session, batch.scenario_id)
+        payload["scenario"] = _scenario_payload(scenario)
+        if format == "csv":
+            rows = session.scalars(select(RunRow).where(RunRow.batch_id == batch_id).order_by(RunRow.run_idx)).all()
+            buf = io.StringIO()
+            writer = csv.writer(buf)
+            writer.writerow(["run_idx", "outcome", "duration_s", "you_survival_s"])
+            for r in rows:
+                writer.writerow([r.run_idx, r.outcome, r.duration_s, r.you_survival_s])
+            return PlainTextResponse(
+                buf.getvalue(),
+                media_type="text/csv",
+                headers={"Content-Disposition": f'attachment; filename="batch-{batch_id}.csv"'},
+            )
+        if format != "json":
+            raise HTTPException(status_code=400, detail="format must be json or csv")
+        runs = session.scalars(select(RunRow).where(RunRow.batch_id == batch_id).order_by(RunRow.run_idx)).all()
+        payload["runs"] = [
+            {"run_idx": r.run_idx, "outcome": r.outcome, "duration_s": r.duration_s, "you_survival_s": r.you_survival_s}
+            for r in runs
+        ]
+        return payload
+
+    async def _event_stream(kind: str, job_id: int, request: Request):
+        while True:
+            if await request.is_disconnected():
+                return
+            snap = job_manager.snapshot(kind, job_id)
+            if snap is None:
+                # Job predates this process (finished before restart): report DB status once.
+                with job_manager._factory() as session:
+                    row = session.get(BatchRow if kind == "batch" else SolverJobRow, job_id)
+                    status = row.status if row else "error"
+                yield f"event: {status}\ndata: {json.dumps({'kind': kind, 'id': job_id, 'status': status})}\n\n"
+                return
+            yield f"event: progress\ndata: {json.dumps(snap)}\n\n"
+            if snap["status"] in ("done", "cancelled", "error"):
+                yield f"event: {snap['status']}\ndata: {json.dumps(snap)}\n\n"
+                return
+            await asyncio.sleep(0.25)
+
+    @app.get("/api/batches/{batch_id}/events")
+    async def batch_events(batch_id: int, request: Request, session: Session = Depends(get_session)):
+        _get_batch(session, batch_id)
+        return StreamingResponse(_event_stream("batch", batch_id, request), media_type="text/event-stream")
+
+    @app.get("/api/meme/counts")
+    def meme_counts():
+        return {"counts": MEME_COUNTS, "species": list(MEME_COUNTS)}
+
+    @app.post("/api/solver/meme", status_code=202)
+    def create_solver(body: SolverCreate, session: Session = Depends(get_session)):
+        if body.preset not in ("meme_canon", "realistic", "custom"):
+            raise HTTPException(status_code=400, detail=f"unknown preset {body.preset!r}")
+        if body.targeting not in ("nearest", "you_first", "weakest_first"):
+            raise HTTPException(status_code=400, detail=f"unknown targeting {body.targeting!r}")
+        try:
+            profile = services.get_profile(session, body.profile_id) if body.profile_id is not None else services.default_profile(session)
+        except services.NotFoundError as exc:
+            raise _map_errors(exc) from exc
+        job = SolverJobRow(
+            status="queued",
+            profile_id=profile.id,
+            n_runs=body.n_runs,
+            base_seed=body.seed,
+            params_json=json.dumps(
+                {"preset": body.preset, "targeting": body.targeting, "aggression_overrides": body.aggression_overrides}
+            ),
+        )
+        session.add(job)
+        session.commit()
+        session.refresh(job)
+        job_manager.start_solver(job.id, 36 * body.n_runs)
+        return {"id": job.id, "status": "queued", "n_runs_per_pair": body.n_runs, "pairs": 36}
+
+    @app.get("/api/solver/{solver_id}")
+    def get_solver(solver_id: int, session: Session = Depends(get_session)):
+        job = session.get(SolverJobRow, solver_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail=f"solver job {solver_id} not found")
+        snap = job_manager.snapshot("solver", solver_id)
+        result = {
+            "id": job.id,
+            "status": (snap["status"] if snap else job.status),
+            "done": snap["done"] if snap else None,
+            "total": snap["total"] if snap else 36 * job.n_runs,
+            "error": job.error,
+            "n_runs_per_pair": job.n_runs,
+            "base_seed": job.base_seed,
+            "params": json.loads(job.params_json or "{}"),
+            "rankings": None,
+        }
+        if job.status == "done":
+            rankings = []
+            batch_rows = session.scalars(select(BatchRow).where(BatchRow.solver_id == job.id)).all()
+            for batch in batch_rows:
+                scenario = _get_scenario(session, batch.scenario_id)
+                cfg = json.loads(scenario.config_json)
+                defenders = [g["species"] for g in cfg["sides"][0]["groups"]]
+                summary = json.loads(batch.summary_json or "{}")
+                rankings.append(
+                    {
+                        "defenders": defenders,
+                        "batch_id": batch.id,
+                        "win_rate": summary.get("defender_win_rate"),
+                        "ci_low": (summary.get("defender_win_ci") or [None])[0],
+                        "ci_high": (summary.get("defender_win_ci") or [None, None])[1],
+                        "outcomes": summary.get("outcomes"),
+                        "you_survival_mean_s": summary.get("you_survival_mean_s"),
+                    }
+                )
+            rankings.sort(key=lambda r: (-(r["win_rate"] or 0), r["defenders"]))
+            for rank, row in enumerate(rankings, start=1):
+                row["rank"] = rank
+            result["rankings"] = rankings
+        return result
+
+    @app.get("/api/solver/{solver_id}/events")
+    async def solver_events(solver_id: int, request: Request, session: Session = Depends(get_session)):
+        if session.get(SolverJobRow, solver_id) is None:
+            raise HTTPException(status_code=404, detail=f"solver job {solver_id} not found")
+        return StreamingResponse(_event_stream("solver", solver_id, request), media_type="text/event-stream")
 
     static_dir = Path(__file__).resolve().parent / "static"
     if static_dir.is_dir():

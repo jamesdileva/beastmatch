@@ -6,6 +6,10 @@ build/
 dist/
 .venv/
 venv/
+node_modules/
+frontend/.svelte-kit/
+# Built SPA output (regenerate: npm --prefix frontend run build)
+backend/static/
 .coverage
 htmlcov/
 .DS_Store

@@ -27,7 +27,16 @@ ProgressCallback = Callable[[int, int], None]
 
 
 class BatchCancelled(Exception):
-    """Raised when a batch is cancelled via the cancel event / KeyboardInterrupt."""
+    """Raised when a batch is cancelled via the cancel event / KeyboardInterrupt.
+
+    Carries any already-completed results (`partial_results`, run-index
+    ordered for the completed prefix chunks) so callers can persist a
+    partial summary instead of losing finished work.
+    """
+
+    def __init__(self, message: str = "batch cancelled", partial_results: list[RunResult] | None = None):
+        super().__init__(message)
+        self.partial_results: list[RunResult] = partial_results or []
 
 
 def auto_workers() -> int:
@@ -93,13 +102,17 @@ def run_batch_parallel(
     if workers <= 1 or len(payloads) <= 1:
         results: list[RunResult] = []
         done = 0
-        for payload in payloads:
-            _check_cancel(cancel_event)
-            chunk_results = run_chunk_worker(payload)
-            results.extend(chunk_results)
-            done += len(chunk_results)
-            if progress_callback:
-                progress_callback(done, n_runs)
+        try:
+            for payload in payloads:
+                _check_cancel(cancel_event)
+                chunk_results = run_chunk_worker(payload)
+                results.extend(chunk_results)
+                done += len(chunk_results)
+                if progress_callback:
+                    progress_callback(done, n_runs)
+        except BatchCancelled as exc:
+            exc.partial_results = list(results)
+            raise
         return results
 
     from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -122,9 +135,14 @@ def run_batch_parallel(
         cancelled = True
         for future in futures:
             future.cancel()
+        partial: list[RunResult] = []
+        for chunk_results in by_chunk:
+            if chunk_results:
+                partial.extend(chunk_results)
         if isinstance(exc, BatchCancelled):
+            exc.partial_results = partial
             raise
-        raise BatchCancelled("batch cancelled (interrupted)") from exc
+        raise BatchCancelled("batch cancelled (interrupted)", partial_results=partial) from exc
     finally:
         executor.shutdown(wait=not cancelled, cancel_futures=cancelled)
 

@@ -101,6 +101,19 @@ packaging/beastmatch.spec` builds a `onedir` exe (~104 MB) that serves
 the API seeded from bundled data — see `spike-results.md`. Clean-VM
 install test still owed (Sprint 9).
 
+**Sprint 4 frontend + Sprint 3 API completion (done):** scenarios/batches/
+solver API with DB persistence (schema v2), background jobs on the process
+pool, SSE progress (`/api/batches/{id}/events`, `/api/solver/{id}/events`),
+cancel/delete, JSON/CSV export. Svelte+TS SPA (`frontend/`): Meme Solver
+(pick 2 → run with SSE progress; run-all-36 → ranking table + clickable
+9×9 heatmap), batch results (win-rate CI, survival histogram, assumptions
+drawer with low-confidence stats), Species Library (clone/edit/reset with
+provenance), batch history. Dev: `npm --prefix frontend run dev` (proxies
+`/api` to :8000) alongside `python -m backend`. Production build outputs
+to `backend/static/` (gitignored) which FastAPI serves; rebuild the exe
+after `npm --prefix frontend run build`. Frozen exe verified end-to-end
+including a parallel batch through the packaged app.
+
 ## Model notes (v0.1 simplifications)
 
 - Results are **conditional on the stat blocks and model**, not biological truth.

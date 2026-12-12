@@ -14,7 +14,7 @@ from pathlib import Path
 from sqlalchemy import CheckConstraint, Float, ForeignKey, Integer, String, Text, create_engine, inspect, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class Base(DeclarativeBase):
@@ -70,6 +70,61 @@ class SpeciesStatRow(Base):
     note: Mapped[str] = mapped_column(Text, default="")
 
 
+class ScenarioRow(Base):
+    __tablename__ = "scenarios"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, default="")
+    format: Mapped[str] = mapped_column(String, default="meme_pick2")
+    config_json: Mapped[str] = mapped_column(Text)
+    config_hash: Mapped[str] = mapped_column(String, index=True)
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class SolverJobRow(Base):
+    __tablename__ = "solver_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    status: Mapped[str] = mapped_column(String, default="queued")  # queued|running|done|cancelled|error
+    profile_id: Mapped[int | None] = mapped_column(ForeignKey("profiles.id"), nullable=True)
+    n_runs: Mapped[int] = mapped_column(Integer, default=0)
+    base_seed: Mapped[int] = mapped_column(Integer, default=42)
+    params_json: Mapped[str] = mapped_column(Text, default="{}")
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
+    finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class BatchRow(Base):
+    __tablename__ = "batches"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    scenario_id: Mapped[int] = mapped_column(ForeignKey("scenarios.id"))
+    profile_id: Mapped[int] = mapped_column(ForeignKey("profiles.id"))
+    solver_id: Mapped[int | None] = mapped_column(ForeignKey("solver_jobs.id"), nullable=True)
+    tier: Mapped[str] = mapped_column(String, default="A")
+    n_runs: Mapped[int] = mapped_column(Integer, default=0)
+    base_seed: Mapped[int] = mapped_column(Integer, default=42)
+    engine_version: Mapped[str] = mapped_column(String, default="")
+    status: Mapped[str] = mapped_column(String, default="queued")
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    summary_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class RunRow(Base):
+    __tablename__ = "runs"
+
+    batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id"), primary_key=True)
+    run_idx: Mapped[int] = mapped_column(Integer, primary_key=True)
+    outcome: Mapped[str] = mapped_column(String)
+    duration_s: Mapped[float] = mapped_column(Float)
+    you_survival_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    stats_json: Mapped[str] = mapped_column(Text, default="{}")
+
+
 class AppMetaRow(Base):
     __tablename__ = "app_meta"
 
@@ -84,7 +139,12 @@ def _migrate_v1(engine) -> None:
     Base.metadata.create_all(engine)
 
 
-MIGRATIONS = {1: _migrate_v1}
+def _migrate_v2(engine) -> None:
+    # Sprint 3/4: scenarios/batches/runs/solver_jobs (create_all only adds missing tables)
+    Base.metadata.create_all(engine)
+
+
+MIGRATIONS = {1: _migrate_v1, 2: _migrate_v2}
 
 
 def get_schema_version(engine) -> int:
