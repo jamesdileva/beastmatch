@@ -36,9 +36,9 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 
 | Sprint | Actual | Notes |
 |--------|--------|-------|
-| 0 | ~15% | Scaffold only; packaging/perf/render spikes + `spike-results.md` still owed |
+| 0 | ~50% | Packaging spike PASS same-machine (`spike-results.md`: PyInstaller onedir exe serves API, seeded from bundled data; clean-VM test owed). Tier B perf + render spikes still owed |
 | R1 | R1-lite done | Tornado-flagged stats researched (`docs/modeling-guide.md`, `data/sources.yaml`): rat bite ~57 N modeled (damage band retained), gator damage 45→70 (Erickson 2012 ~7.2 kN @230 kg), hawk p_hit 0.6→0.45 / mass 1.35 kg (Ward 2002, Orde 1977, Goslow 1971). Full R1 for remaining species/stats still owed |
-| 1 | ~25% | Pydantic + YAML loader only; no DB/profiles/API (deliberate MVP skip, creates profile-branching debt) |
+| 1 | **Done** | SQLite/SQLAlchemy + versioned migrations (`backend/`), idempotent seed (never overwrites edits), profiles create/clone/edit/reset/export/import with Default immutable, FastAPI `/species` `/profiles` `/formats` `/presets`, `platformdirs` user DB. 7 API/DB tests |
 | 2 | ~85% | Tier A + CLI done (`python -m beastmatch`, scenario YAML supported); golden-seed test added in Step 1 |
 | 3 | ~60% | Process-pool runner done (`beastmatch/runner.py`: chunked, progress, cancel; parallel≡sequential test-enforced; solver flattened across pairs in one pool; 36×1,000 runs in 96.5s on 12 cores). Still owed: API/SSE, DB persistence, survival ECDF/casualty bands |
 | 4–7 | 0% | Frontend, Tier B, Arena, calibration harness not started (Tier A fit knobs only) |
@@ -47,9 +47,10 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 
 **Agreed next order:** Step 1 (done) → R1-lite targeted at tornado-flagged stats
 (done: rat/gator/hawk; human HP kept as documented modeling decision) →
-Sprint 3 process-pool runner (done; Windows spawn path proven by tests, but
-full PyInstaller spike still owed with the web skeleton) → Sprint 1 data
-layer (SQLite/profiles/API + packaging spike) → Sprint 4 frontend.
+Sprint 3 process-pool runner (done) → Sprint 1 data layer (done, incl.
+packaging spike same-machine PASS — see `spike-results.md`) →
+**Sprint 4 frontend shell + Sprint 3 API completion** (scenarios/batches/
+SSE/persistence) → Sprint 5 Tier B (perf/render spikes first).
 Repo: https://github.com/jamesdileva/beastmatch — per-sprint workflow in
 `AGENTS.md` (plan/scope → implement → verify → document → commit + push).
 

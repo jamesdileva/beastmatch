@@ -7,7 +7,8 @@ cohort engine + CLI** — no database or web UI yet (see `architecture.md`,
 ## Quickstart
 
 ```powershell
-pip install -e .[dev]
+pip install -e .[dev,server]
+python -m backend --port 8000   # API + placeholder page (Sprint 1)
 python -m beastmatch species
 python -m beastmatch run --defenders rat,hawk --n 200 --seed 42
 python -m beastmatch solver --n 100 --seed 42
@@ -35,6 +36,9 @@ beastmatch/        pure engine package (no web/DB imports)
   sweeps.py        aggression/count sweeps + tornado sensitivity
   runner.py        Sprint 3 process-pool batch runner (chunked, progress, cancel)
   cli.py           command line interface
+backend/           FastAPI + SQLite data layer (Sprint 1): models/migrations,
+                   seed loader, profile services, /api/* routes, static placeholder
+packaging/         launcher.py (free-port + browser) + beastmatch.spec (PyInstaller onedir)
 data/species/*.yaml  default stat blocks (placeholder values, provenance-tagged)
 tests/             engine unit/property tests
 ```
@@ -78,8 +82,24 @@ test-enforced). Measured on this 12-core box: hawk+rat n=100 in 2.1 s
 (sequential 5.4 s), full solver n=100 in 9.1 s (sequential 46 s), and
 n=1,000/pair (36,000 runs) in 96.5 s — inside the Sprint 3 DoD budget.
 Progress prints to stderr; cancellation via `BatchCancelled` (threading
-event / Ctrl-C). Still owed from Sprint 3: API/SSE, DB persistence,
-survival ECDF + casualty bands.
+event / Ctrl-C). Still owed from Sprint 3: scenarios/batches API + SSE,
+DB persistence, survival ECDF + casualty bands.
+
+**Sprint 1 data layer (done):** `pip install -e .[server,dev]`, then
+`python -m backend --port 8000` (or `python packaging/launcher.py`).
+SQLite via SQLAlchemy with a versioned migration runner (`app_meta
+schema_version`); seed loader is idempotent and never overwrites edits.
+Profiles: create/clone copy all stats, the Default profile is immutable
+(403 — clone first), per-stat edits carry provenance, reset restores seed
+values, export/import round-trips JSON. DB lives in the `platformdirs`
+user-data dir (`BEASTMATCH_DB_PATH` overrides). Endpoints: `/health`,
+`/api/species` (10 entities with provenance), `/api/profiles` CRUD-ish +
+clone/reset/export/import, `/api/formats`, `/api/presets`.
+
+**Packaging spike (PASS, same-machine):** `pyinstaller
+packaging/beastmatch.spec` builds a `onedir` exe (~104 MB) that serves
+the API seeded from bundled data — see `spike-results.md`. Clean-VM
+install test still owed (Sprint 9).
 
 ## Model notes (v0.1 simplifications)
 

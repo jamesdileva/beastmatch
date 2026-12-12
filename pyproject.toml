@@ -18,17 +18,27 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",
+    "httpx>=0.27",
+]
+server = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "sqlalchemy>=2.0",
+    "platformdirs>=4.0",
 ]
 packaging = [
     "pyinstaller>=6.0",
     "platformdirs>=4.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "sqlalchemy>=2.0",
 ]
 
 [project.scripts]
 beastmatch = "beastmatch.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["beastmatch*"]
+include = ["beastmatch*", "backend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
