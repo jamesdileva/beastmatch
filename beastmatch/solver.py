@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from itertools import combinations
 
-from beastmatch.analysis import run_batch
+from beastmatch.analysis import run_batch, summarize_batch
+from beastmatch.rng import run_seeds
 from beastmatch.config import ArenaConfig, GroupConfig, RulesConfig, ScenarioConfig, SideConfig
 
 # Meme Canon counts, in the canonical order from architecture.md §2.
@@ -87,6 +88,20 @@ def all_defender_pairs() -> list[tuple[str, str]]:
     return list(combinations(MEME_SPECIES, 2))
 
 
+def _solver_row(pair, cfg, summary) -> dict:
+    return {
+        "defenders": list(pair),
+        "win_rate": summary.defender_win_rate,
+        "ci_low": summary.defender_win_ci[0],
+        "ci_high": summary.defender_win_ci[1],
+        "outcomes": summary.outcomes,
+        "you_survival_mean_s": summary.you_survival_mean_s,
+        "you_survival_median_s": summary.you_survival_median_s,
+        "duration_mean_s": summary.duration_mean_s,
+        "config_hash": cfg.config_hash(),
+    }
+
+
 def solve_meme(
     species_map,
     *,
@@ -95,25 +110,61 @@ def solve_meme(
     preset: str = "meme_canon",
     targeting: str = "nearest",
     aggression_overrides: dict[str, float] | None = None,
+    workers: int = 1,
+    chunk_size: int | None = None,
+    progress_callback=None,
 ) -> list[dict]:
-    """Run every defender pair with a shared seed base; return ranked rows."""
+    """Run every defender pair with a shared seed base; return ranked rows.
+
+    workers>1 uses ONE process pool flattened across all (pair, chunk)
+    jobs — spawning a pool per pair would dominate on Windows. Results
+    are identical to sequential (shared per-pair seed sets).
+    """
+    pairs = all_defender_pairs()
+    cfgs = [
+        build_meme_scenario(pair, preset=preset, targeting=targeting, aggression_overrides=aggression_overrides)
+        for pair in pairs
+    ]
     rows: list[dict] = []
-    for pair in all_defender_pairs():
-        cfg = build_meme_scenario(pair, preset=preset, targeting=targeting, aggression_overrides=aggression_overrides)
-        _results, summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
-        rows.append(
-            {
-                "defenders": list(pair),
-                "win_rate": summary.defender_win_rate,
-                "ci_low": summary.defender_win_ci[0],
-                "ci_high": summary.defender_win_ci[1],
-                "outcomes": summary.outcomes,
-                "you_survival_mean_s": summary.you_survival_mean_s,
-                "you_survival_median_s": summary.you_survival_median_s,
-                "duration_mean_s": summary.duration_mean_s,
-                "config_hash": cfg.config_hash(),
-            }
-        )
+    if workers <= 1:
+        for pair, cfg in zip(pairs, cfgs, strict=True):
+            _results, summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
+            rows.append(_solver_row(pair, cfg, summary))
+            if progress_callback:
+                progress_callback(len(rows) * n_runs, len(pairs) * n_runs)
+    else:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
+        from beastmatch.runner import chunk_indices, run_chunk_worker
+
+        seeds = run_seeds(base_seed, n_runs)  # identical seed set per pair (paired comparison)
+        size = chunk_size or max(5, -(-n_runs // (workers * 2)))
+        tasks: list[tuple[int, int, tuple]] = []
+        for pair_idx, cfg in enumerate(cfgs):
+            for chunk_idx, (start, stop) in enumerate(chunk_indices(n_runs, size)):
+                flags = [False] * (stop - start)
+                tasks.append((pair_idx, chunk_idx, (cfg, species_map, seeds[start:stop], flags)))
+        by_pair_chunk: dict[tuple[int, int], list] = {}
+        completed = 0
+        total = len(pairs) * n_runs
+        executor = ProcessPoolExecutor(max_workers=workers)
+        try:
+            futures = {executor.submit(run_chunk_worker, payload): (pi, ci) for pi, ci, payload in tasks}
+            for future in as_completed(futures):
+                key = futures[future]
+                chunk_results = future.result()
+                by_pair_chunk[key] = chunk_results
+                completed += len(chunk_results)
+                if progress_callback:
+                    progress_callback(completed, total)
+        finally:
+            executor.shutdown(wait=True)
+        for pair_idx, (pair, cfg) in enumerate(zip(pairs, cfgs, strict=True)):
+            pair_results: list = []
+            for chunk_idx in range(len(chunk_indices(n_runs, size))):
+                pair_results.extend(by_pair_chunk[(pair_idx, chunk_idx)])
+            rows.append(_solver_row(pair, cfg, summarize_batch(pair_results)))
+
     rows.sort(key=lambda r: (-r["win_rate"], r["defenders"]))
     for rank, row in enumerate(rows, start=1):
         row["rank"] = rank

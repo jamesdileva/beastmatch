@@ -49,9 +49,10 @@ Status section with actuals vs plan — keep it updated).
 
 Step 1 sweeps/sensitivity (done) → R1-lite (done: rat/gator/hawk flagged
 stats researched; human HP/screening is a documented modeling decision) →
-**Sprint 3 process-pool runner** (also forces the deferred Sprint 0
-packaging spike) → Sprint 1 data layer / Sprint 4 frontend.
-See roadmap Status for detail. Repo: https://github.com/jamesdileva/beastmatch
+Sprint 3 process-pool runner (done) → **Sprint 1 data layer** (SQLite/
+profiles/API; folds in the deferred Sprint 0 packaging spike) → Sprint 4
+frontend. See roadmap Status for detail. Repo:
+https://github.com/jamesdileva/beastmatch
 
 ## Commands
 

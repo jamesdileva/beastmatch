@@ -61,16 +61,34 @@ def summarize_batch(results: list[RunResult]) -> BatchSummary:
     )
 
 
-def run_batch(cfg, species_map, base_seed: int, n_runs: int, record_timelines: int = 0):
-    """Sequential Monte Carlo batch. Returns (results, summary).
+def run_batch(
+    cfg,
+    species_map,
+    base_seed: int,
+    n_runs: int,
+    record_timelines: int = 0,
+    *,
+    workers: int = 1,
+    chunk_size: int | None = None,
+    progress_callback=None,
+    cancel_event=None,
+):
+    """Monte Carlo batch (Sprint 3 runner). Returns (results, summary).
 
-    Process-pool parallelism is Sprint 3; seeds are spawned per-run so a
-    future parallel runner reproduces these runs exactly.
+    workers=1 runs sequentially in-process; workers>1 uses a process pool.
+    Results are identical either way (per-run integer seeds).
     """
-    from beastmatch.rng import run_rngs
-    from beastmatch.tier_a import tier_a_run
+    from beastmatch.runner import run_batch_parallel
 
-    results: list[RunResult] = []
-    for idx, rng in enumerate(run_rngs(base_seed, n_runs)):
-        results.append(tier_a_run(cfg, species_map, rng, record_timeline=idx < record_timelines))
+    results = run_batch_parallel(
+        cfg,
+        species_map,
+        base_seed=base_seed,
+        n_runs=n_runs,
+        workers=workers,
+        chunk_size=chunk_size,
+        record_timelines=record_timelines,
+        progress_callback=progress_callback,
+        cancel_event=cancel_event,
+    )
     return results, summarize_batch(results)

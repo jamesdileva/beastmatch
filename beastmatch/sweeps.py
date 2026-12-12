@@ -131,11 +131,12 @@ def aggression_sweep(
     *,
     n_runs: int,
     base_seed: int,
+    workers: int = 1,
 ) -> list[dict]:
     points = []
     for value in values:
         variant = with_aggression(cfg, species, value)
-        _results, summary = run_batch(variant, species_map, base_seed=base_seed, n_runs=n_runs)
+        _results, summary = run_batch(variant, species_map, base_seed=base_seed, n_runs=n_runs, workers=workers)
         points.append(_point(summary, aggression=value))
     return points
 
@@ -149,11 +150,12 @@ def count_sweep(
     n_runs: int,
     base_seed: int,
     side_name: str | None = None,
+    workers: int = 1,
 ) -> list[dict]:
     points = []
     for count in counts:
         variant = with_count(cfg, species, count, side_name=side_name)
-        _results, summary = run_batch(variant, species_map, base_seed=base_seed, n_runs=n_runs)
+        _results, summary = run_batch(variant, species_map, base_seed=base_seed, n_runs=n_runs, workers=workers)
         points.append(_point(summary, count=int(count)))
     return points
 
@@ -167,11 +169,12 @@ def stat_sweep(
     *,
     n_runs: int,
     base_seed: int,
+    workers: int = 1,
 ) -> list[dict]:
     points = []
     for factor in factors:
         variant_map = perturb_map(species_map, slug, stat_key, factor=factor)
-        _results, summary = run_batch(cfg, variant_map, base_seed=base_seed, n_runs=n_runs)
+        _results, summary = run_batch(cfg, variant_map, base_seed=base_seed, n_runs=n_runs, workers=workers)
         points.append(_point(summary, factor=factor, species=slug, stat=stat_key))
     return points
 
@@ -214,9 +217,10 @@ def tornado_sensitivity(
     low_factor: float = 0.5,
     high_factor: float = 1.5,
     perturbations: list[tuple[str, str, str]] = TORNADO_PERTURBATIONS,
+    workers: int = 1,
 ) -> tuple[float, list[dict]]:
     """One-at-a-time perturbation; returns (base_defender_win_rate, rows sorted by swing)."""
-    _results, base_summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
+    _results, base_summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs, workers=workers)
     base_rate = base_summary.defender_win_rate
     rows: list[dict] = []
     for slug, stat_key, kind in perturbations:
@@ -237,7 +241,7 @@ def tornado_sensitivity(
         rates = {}
         for tag, kwargs in (("low", low_kwargs), ("high", high_kwargs)):
             variant_map = perturb_map(species_map, slug, stat_key, **kwargs)
-            _r, summary = run_batch(cfg, variant_map, base_seed=base_seed, n_runs=n_runs)
+            _r, summary = run_batch(cfg, variant_map, base_seed=base_seed, n_runs=n_runs, workers=workers)
             rates[tag] = summary.defender_win_rate
         rows.append(
             {

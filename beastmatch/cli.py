@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import sys
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ from beastmatch.analysis import run_batch
 from beastmatch.config import ScenarioConfig
 from beastmatch.solver import MEME_COUNTS, build_1v1, build_meme_scenario, solve_meme
 from beastmatch.species import load_resolved_species, load_species_defs
+from beastmatch.runner import auto_workers
 from beastmatch.sweeps import aggression_sweep, count_sweep, tornado_sensitivity
 
 
@@ -26,6 +28,22 @@ def _load_species():
 
 def _pct(x: float) -> str:
     return f"{100 * x:5.1f}%"
+
+
+def _resolve_workers(value: int) -> int:
+    if value < 0:
+        raise SystemExit("--workers must be >= 0 (0 = auto)")
+    return auto_workers() if value == 0 else value
+
+
+def _stderr_progress(label: str):
+    def callback(done: int, total: int) -> None:
+        pct = (100 * done / total) if total else 100.0
+        print(f"\r{label}: {done}/{total} runs ({pct:.0f}%)", end="", file=sys.stderr, flush=True)
+        if done >= total:
+            print(file=sys.stderr)
+
+    return callback
 
 
 def _summary_line(label: str, summary) -> str:
@@ -74,7 +92,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     _defs, species_map = _load_species()
     cfg = _scenario_from_args(args, species_map)
     started = time.perf_counter()
-    _results, summary = run_batch(cfg, species_map, base_seed=args.seed, n_runs=args.n, record_timelines=1)
+    workers = _resolve_workers(args.workers)
+    _results, summary = run_batch(
+        cfg,
+        species_map,
+        base_seed=args.seed,
+        n_runs=args.n,
+        record_timelines=1,
+        workers=workers,
+        progress_callback=_stderr_progress("run") if workers > 1 else None,
+    )
     elapsed = time.perf_counter() - started
     print(f"engine={ENGINE_VERSION} format={cfg.format} preset={cfg.rules.preset} targeting={cfg.rules.targeting}")
     print(f"config_hash={cfg.config_hash()}")
@@ -101,6 +128,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_solver(args: argparse.Namespace) -> int:
     _defs, species_map = _load_species()
     started = time.perf_counter()
+    workers = _resolve_workers(args.workers)
     rows = solve_meme(
         species_map,
         n_runs=args.n,
@@ -108,6 +136,8 @@ def cmd_solver(args: argparse.Namespace) -> int:
         preset=args.preset,
         targeting=args.targeting,
         aggression_overrides=_parse_overrides(args.aggression),
+        workers=workers,
+        progress_callback=_stderr_progress("solver") if workers > 1 else None,
     )
     elapsed = time.perf_counter() - started
     print(
@@ -157,7 +187,7 @@ def cmd_sweep_aggression(args: argparse.Namespace) -> int:
     )
     values = _float_list(args.values)
     started = time.perf_counter()
-    points = aggression_sweep(cfg, species_map, args.species, values, n_runs=args.n, base_seed=args.seed)
+    points = aggression_sweep(cfg, species_map, args.species, values, n_runs=args.n, base_seed=args.seed, workers=_resolve_workers(args.workers))
     elapsed = time.perf_counter() - started
     print(f"aggression sweep: {args.species} in defenders={args.defenders} (preset={args.preset}, n={args.n}/point, seed={args.seed})")
     for p in points:
@@ -178,7 +208,7 @@ def cmd_sweep_count(args: argparse.Namespace) -> int:
     counts = _int_list(args.counts)
     cfg = build_1v1(args.defender, args.defender_count, args.attacker, counts[0], preset=args.preset)
     started = time.perf_counter()
-    points = count_sweep(cfg, species_map, args.attacker, counts, n_runs=args.n, base_seed=args.seed, side_name="attackers")
+    points = count_sweep(cfg, species_map, args.attacker, counts, n_runs=args.n, base_seed=args.seed, side_name="attackers", workers=_resolve_workers(args.workers))
     elapsed = time.perf_counter() - started
     print(f"count sweep (break-even): {args.attacker} attackers vs {args.defender}x{args.defender_count} (preset={args.preset}, n={args.n}/point, seed={args.seed})")
     for p in points:
@@ -203,7 +233,7 @@ def cmd_sensitivity(args: argparse.Namespace) -> int:
         aggression_overrides=_parse_overrides(args.aggression),
     )
     started = time.perf_counter()
-    base_rate, rows = tornado_sensitivity(cfg, species_map, n_runs=args.n, base_seed=args.seed)
+    base_rate, rows = tornado_sensitivity(cfg, species_map, n_runs=args.n, base_seed=args.seed, workers=_resolve_workers(args.workers))
     elapsed = time.perf_counter() - started
     print(
         f"tornado sensitivity: defenders={args.defenders} preset={args.preset} n={args.n} seed={args.seed} "
@@ -239,7 +269,7 @@ def cmd_sensitivity(args: argparse.Namespace) -> int:
 def cmd_vs(args: argparse.Namespace) -> int:
     _defs, species_map = _load_species()
     cfg = build_1v1(args.defender, args.defender_count, args.attacker, args.attacker_count, preset=args.preset)
-    _results, summary = run_batch(cfg, species_map, base_seed=args.seed, n_runs=args.n)
+    _results, summary = run_batch(cfg, species_map, base_seed=args.seed, n_runs=args.n, workers=_resolve_workers(args.workers))
     print(_summary_line(f"{args.defender}x{args.defender_count} vs {args.attacker}x{args.attacker_count}", summary))
     return 0
 
@@ -256,6 +286,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--scenario", dest="scenario_file", default=None, help="scenario YAML file (overrides --defenders)")
     p_run.add_argument("--n", type=int, default=200)
     p_run.add_argument("--seed", type=int, default=42)
+    p_run.add_argument("--workers", type=int, default=0, help="process-pool workers (0=auto: CPUs-1, 1=sequential)")
     p_run.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_run.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
     p_run.add_argument("--aggression", default=None, help="per-species overrides, e.g. rat=0.5,wolf=0.8")
@@ -265,6 +296,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_solver = sub.add_parser("solver", help="rank all 36 meme defender pairs")
     p_solver.add_argument("--n", type=int, default=200, help="runs per pair")
     p_solver.add_argument("--seed", type=int, default=42)
+    p_solver.add_argument("--workers", type=int, default=0, help="process-pool workers (0=auto: CPUs-1, 1=sequential)")
     p_solver.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_solver.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
     p_solver.add_argument("--aggression", default=None, help="per-species overrides, e.g. rat=0.5")
@@ -278,6 +310,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_vs.add_argument("--attacker-count", type=int, default=1)
     p_vs.add_argument("--n", type=int, default=200)
     p_vs.add_argument("--seed", type=int, default=42)
+    p_vs.add_argument("--workers", type=int, default=1, help="process-pool workers (0=auto, 1=sequential)")
     p_vs.add_argument("--preset", default="realistic", choices=["meme_canon", "realistic", "custom"])
     p_vs.set_defaults(func=cmd_vs)
 
@@ -285,6 +318,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sens.add_argument("--defenders", default="hawk,rat")
     p_sens.add_argument("--n", type=int, default=50, help="runs per perturbation point")
     p_sens.add_argument("--seed", type=int, default=42)
+    p_sens.add_argument("--workers", type=int, default=1, help="process-pool workers per point (0=auto, 1=sequential)")
     p_sens.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_sens.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
     p_sens.add_argument("--aggression", default=None)
@@ -297,6 +331,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sa.add_argument("--values", default="0,0.25,0.5,0.75,1.0")
     p_sa.add_argument("--n", type=int, default=50)
     p_sa.add_argument("--seed", type=int, default=42)
+    p_sa.add_argument("--workers", type=int, default=1, help="process-pool workers per point (0=auto, 1=sequential)")
     p_sa.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_sa.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
     p_sa.add_argument("--aggression", default=None, help="base overrides, e.g. wolf=0.8")
@@ -310,6 +345,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sc.add_argument("--counts", default="10,100,1000,10000")
     p_sc.add_argument("--n", type=int, default=50)
     p_sc.add_argument("--seed", type=int, default=42)
+    p_sc.add_argument("--workers", type=int, default=1, help="process-pool workers per point (0=auto, 1=sequential)")
     p_sc.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_sc.add_argument("--out", default=None)
     p_sc.set_defaults(func=cmd_sweep_count)
@@ -317,6 +353,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    multiprocessing.freeze_support()  # harmless unfrozen; required for spawn/frozen workers
     args = build_parser().parse_args(argv)
     return int(args.func(args))
 

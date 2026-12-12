@@ -32,6 +32,8 @@ beastmatch/        pure engine package (no web/DB imports)
   tier_a.py        cohort Monte Carlo simulator
   analysis.py      Wilson CIs, batch aggregation
   solver.py        meme scenario builder + all-36 enumeration
+  sweeps.py        aggression/count sweeps + tornado sensitivity
+  runner.py        Sprint 3 process-pool batch runner (chunked, progress, cancel)
   cli.py           command line interface
 data/species/*.yaml  default stat blocks (placeholder values, provenance-tagged)
 tests/             engine unit/property tests
@@ -68,6 +70,16 @@ Orde 1977 strike success is vs small prey; Goslow 1971 shows red-tails
 are no 120-mph stoop specialists). Post-R1 solver (n=100, seed 42):
 gator+rat #1 at 94%, hawk+rat 68% → 57%. Human HP/screening kept as an
 explicit modeling decision + Sprint 7 calibration item.
+
+**Sprint 3 process-pool runner (done):** `--workers N` on run/solver
+(0 = auto = CPUs−1; solver uses one pool flattened across all 36 pairs).
+Parallel results are bit-identical to sequential (per-run integer seeds;
+test-enforced). Measured on this 12-core box: hawk+rat n=100 in 2.1 s
+(sequential 5.4 s), full solver n=100 in 9.1 s (sequential 46 s), and
+n=1,000/pair (36,000 runs) in 96.5 s — inside the Sprint 3 DoD budget.
+Progress prints to stderr; cancellation via `BatchCancelled` (threading
+event / Ctrl-C). Still owed from Sprint 3: API/SSE, DB persistence,
+survival ECDF + casualty bands.
 
 ## Model notes (v0.1 simplifications)
 

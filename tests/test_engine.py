@@ -1,3 +1,4 @@
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -8,7 +9,8 @@ from beastmatch.analysis import run_batch, wilson
 from beastmatch.config import ScenarioConfig
 from beastmatch.rng import run_rngs, run_seeds
 from beastmatch.rules import contact_slots_per_unit, effective_damage, morale_break_fraction
-from beastmatch.solver import all_defender_pairs, build_1v1, build_meme_scenario
+from beastmatch.runner import BatchCancelled, chunk_indices, run_batch_parallel
+from beastmatch.solver import all_defender_pairs, build_1v1, build_meme_scenario, solve_meme
 from beastmatch.species import load_resolved_species, load_species_defs
 from beastmatch.sweeps import aggression_sweep, count_sweep, perturb_map, perturb_species, tornado_sensitivity
 from beastmatch.tier_a import tier_a_run
@@ -265,3 +267,57 @@ def test_example_scenario_yaml_loads():
     cfg = ScenarioConfig.model_validate(raw)
     assert cfg.format == "meme_pick2"
     assert cfg.sides[0].include_you
+
+
+# -- Sprint 3 process-pool runner -------------------------------------------------
+
+
+def _result_keys(results):
+    return [(r.outcome, r.duration_s, r.you_survival_s, r.survivors_by_species) for r in results]
+
+
+def test_chunk_indices_cover_exactly():
+    assert chunk_indices(12, 5) == [(0, 5), (5, 10), (10, 12)]
+    assert chunk_indices(0, 5) == []
+    assert chunk_indices(3, 100) == [(0, 3)]
+
+
+def test_parallel_matches_sequential(species_map):
+    cfg = build_meme_scenario(("hawk", "rat"))
+    seq, _ = run_batch(cfg, species_map, base_seed=42, n_runs=12, workers=1)
+    par, _ = run_batch(cfg, species_map, base_seed=42, n_runs=12, workers=2, chunk_size=5)
+    assert _result_keys(par) == _result_keys(seq)
+
+
+def test_parallel_progress_callback(species_map):
+    cfg = build_meme_scenario(("hawk", "rat"))
+    calls: list[tuple[int, int]] = []
+    run_batch_parallel(
+        cfg,
+        species_map,
+        base_seed=1,
+        n_runs=12,
+        workers=2,
+        chunk_size=4,
+        progress_callback=lambda done, total: calls.append((done, total)),
+    )
+    assert calls[-1] == (12, 12)
+    assert [done for done, _ in calls] == sorted(done for done, _ in calls)
+    assert all(total == 12 for _, total in calls)
+
+
+def test_cancellation_event(species_map):
+    cfg = build_meme_scenario(("hawk", "rat"))
+    event = threading.Event()
+    event.set()
+    with pytest.raises(BatchCancelled):
+        run_batch_parallel(cfg, species_map, base_seed=1, n_runs=10, workers=2, cancel_event=event)
+
+
+def test_solve_meme_parallel_matches_sequential(species_map):
+    seq = solve_meme(species_map, n_runs=3, base_seed=5, workers=1)
+    par = solve_meme(species_map, n_runs=3, base_seed=5, workers=2)
+    assert len(par) == 36
+    assert [(r["defenders"], r["win_rate"], r["outcomes"]) for r in par] == [
+        (r["defenders"], r["win_rate"], r["outcomes"]) for r in seq
+    ]
