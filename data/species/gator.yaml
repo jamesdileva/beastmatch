@@ -1,0 +1,23 @@
+slug: gator
+name: American Alligator
+category: reptile
+icon: gator
+stats:
+  mass_kg:        {value: 230,   unit: kg,   source: null, confidence: med, note: "large adult (placeholder)"}
+  hp:             {value: 380,   unit: hp,   source: null, confidence: low, note: "modeled durability"}
+  flat_armor:     {value: 6,     unit: hp,   source: null, confidence: low, note: "osteoderm hide proxy; key vs rat bites"}
+  pct_reduction:  {value: 0.25,  unit: "-",  source: null, confidence: low, note: "thick hide proxy"}
+  damage_per_hit: {value: 45,    unit: hp,   source: null, confidence: low, note: "bite + death roll proxy"}
+  attack_rate:    {value: 0.3,   unit: hz,   source: null, confidence: low, note: "bite attempts per second in contact"}
+  reach_m:        {value: 1.0,   unit: m,    source: null, confidence: low, note: ""}
+  speed_sprint_mps: {value: 4.0, unit: m/s,  source: null, confidence: med, note: "short land burst"}
+  footprint_m2:   {value: 1.8,   unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.9,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 3.0,  unit: m2,   source: null, confidence: low, note: "climbable area for rats"}
+  morale_resolve: {value: 0.7,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.5,   unit: "-",  source: null, confidence: low, note: ""}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: low, note: "overridden by sweep ability below"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: sweep, targets_per_hit: 2}

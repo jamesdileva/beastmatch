@@ -1,0 +1,81 @@
+# Beastmatch (Tier A MVP)
+
+Local, data-driven "who wins?" simulator. This milestone is the **pure Tier A
+cohort engine + CLI** — no database or web UI yet (see `architecture.md`,
+`implementation.md`, `sprint-roadmap.md`).
+
+## Quickstart
+
+```powershell
+pip install -e .[dev]
+python -m beastmatch species
+python -m beastmatch run --defenders rat,hawk --n 200 --seed 42
+python -m beastmatch solver --n 100 --seed 42
+python -m beastmatch sensitivity --defenders hawk,rat --n 100 --seed 42
+python -m beastmatch sweep-aggression --defenders hawk,rat --species rat --n 100
+python -m beastmatch sweep-count --defender lion --defender-count 4 --attacker rat --n 100
+python -m beastmatch run --scenario examples/meme.yaml --n 100
+```
+
+`run` evaluates one meme defender pair (you + 2 groups vs. the other 7).
+`solver` evaluates all C(9,2) = 36 pairs and ranks them by defender win rate
+(with Wilson 95% CIs).
+
+## Layout
+
+```
+beastmatch/        pure engine package (no web/DB imports)
+  config.py        pydantic scenario/species schemas + config hashing
+  rng.py           SeedSequence discipline (no global RNG)
+  species.py       YAML seed loader -> resolved numeric stats
+  rules.py         damage, engagement slots, morale, ability resolution
+  tier_a.py        cohort Monte Carlo simulator
+  analysis.py      Wilson CIs, batch aggregation
+  solver.py        meme scenario builder + all-36 enumeration
+  cli.py           command line interface
+data/species/*.yaml  default stat blocks (placeholder values, provenance-tagged)
+tests/             engine unit/property tests
+```
+
+## Step 1 findings (sensitivity + sweeps, engine tier-a-0.2.0)
+
+Tornado on hawk+rat (base 68%, n=100/point, ±50% one-at-a-time;
+`sensitivity-hawk-rat.json`):
+
+| Driver | Swing (win-rate pp) |
+|---|---|
+| rat damage / attack rate / p_hit | 60–62 each (one combined throughput in Tier A) |
+| human HP | 51 |
+| gator damage | 17 |
+| everything else tested | ≤10 (noise-level at n=100) |
+| rat HP | **0** — big attackers one-shot rats at any plausible HP |
+
+Sweeps: rat-defender win rate vs rat aggression is 0% at ≤0.25, 18% at 0.5,
+51% at 0.75, 68% at 1.0. Rat attackers vs 4 lions break even at roughly
+500–700 rats (500 → 36% rat wins; 700 → 100%).
+
+**R1 research priority:** rat bite throughput (damage × rate × hit chance
+as one modeling question), human HP/screening semantics, then gator damage.
+Rat HP needs no research for Tier A outcomes.
+
+## Model notes (v0.1 simplifications)
+
+- Results are **conditional on the stat blocks and model**, not biological truth.
+  Every species YAML stat carries `source`, `confidence`, and a `note`.
+- Defenders stand at the arena centre; attackers spawn in a ring at
+  `spawn_radius_m` and arrive by distance ÷ speed (with per-cohort spread).
+- Engagement is capped by contact slots (ring packing, surface-area packing
+  for climbers, aerial lanes for fliers) — see `beastmatch/rules.py`.
+  Slot occupancy is tracked per contact class (climb / ring / aerial pools
+  are separate resources), and each tick's damage is pooled per target and
+  applied simultaneously, so cohort listing order grants no advantage.
+- Attackers who reach the centre contact the whole defender cluster
+  (including you) in proportion to surface area — defenders do **not**
+  screen/body-block you in Tier A v1. Expect this to be a major
+  calibration item against Tier B.
+- Damage uses per-hit armor (`effective_damage`) plus a targets-per-hit cap,
+  so one lion cannot "delete" thousands of rats with overflow damage.
+- Presets: `meme_canon` (aggression 1.0, morale off) and `realistic`
+  (aggression < 1, morale on). Morale threshold in this MVP:
+  `break_threshold * (0.25 + 0.75 * resolve)` — a deliberately saner
+  monotonic form than the literal sketch in `implementation.md` §4.2.

@@ -1,0 +1,21 @@
+slug: human
+name: You (unarmed human)
+category: human
+icon: human
+stats:
+  mass_kg:        {value: 70,    unit: kg,   source: null, confidence: med, note: "placeholder median adult"}
+  hp:             {value: 100,   unit: hp,   source: null, confidence: low, note: "human-scale baseline; all HPs modeled relative to this"}
+  flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: "unarmed, unarmored"}
+  pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
+  damage_per_hit: {value: 1.0,   unit: hp,   source: null, confidence: low, note: "nominal only; attack_rate 0 in v1 (unarmed)"}
+  attack_rate:    {value: 0.0,   unit: hz,   source: null, confidence: med, note: "\"You\" does not fight back in v1"}
+  reach_m:        {value: 0.5,   unit: m,    source: null, confidence: med, note: ""}
+  speed_sprint_mps: {value: 7.0, unit: m/s,  source: null, confidence: med, note: "not used while stationary at centre"}
+  footprint_m2:   {value: 0.35,  unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.35,  unit: m,    source: null, confidence: med, note: ""}
+  surface_area_m2: {value: 1.8,  unit: m2,   source: null, confidence: low, note: "climbable area for rats"}
+  morale_resolve: {value: 0.6,   unit: 0-1,  source: null, confidence: low, note: "not applied to 'you' in meme mode"}
+  p_hit_base:     {value: 0.3,   unit: "-",  source: null, confidence: low, note: "unused while attack_rate is 0"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: ""}
+flags: {can_climb: false, can_fly: false}
+abilities: [{type: melee}]

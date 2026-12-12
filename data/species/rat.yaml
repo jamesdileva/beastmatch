@@ -1,0 +1,23 @@
+slug: rat
+name: Brown Rat
+category: mammal
+icon: rat
+stats:
+  mass_kg:        {value: 0.4,   unit: kg,   source: null, confidence: med, note: "adult brown rat avg (placeholder)"}
+  hp:             {value: 6,     unit: hp,   source: null, confidence: low, note: "modeled, not measured"}
+  flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: ""}
+  pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
+  damage_per_hit: {value: 1.0,   unit: hp,   source: null, confidence: low, note: "bite wound severity proxy"}
+  attack_rate:    {value: 1.5,   unit: hz,   source: null, confidence: low, note: "repeated bites per second in contact"}
+  reach_m:        {value: 0.05,  unit: m,    source: null, confidence: med, note: ""}
+  speed_sprint_mps: {value: 3.5, unit: m/s,  source: null, confidence: med, note: ""}
+  footprint_m2:   {value: 0.01,  unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.06,  unit: m,    source: null, confidence: med, note: ""}
+  surface_area_m2: {value: 0.05, unit: m2,   source: null, confidence: low, note: "climbing target area when swarmed"}
+  morale_resolve: {value: 0.3,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.35,  unit: "-",  source: null, confidence: low, note: "bite connects vs larger moving target"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: ""}
+  climb_factor:   {value: 1.0,   unit: "-",  source: null, confidence: med, note: ""}
+  ring_layers:    {value: 2,     unit: "-",  source: null, confidence: low, note: "pack animals surround"}
+flags: {can_climb: true, can_fly: false}
+abilities: [{type: melee}]

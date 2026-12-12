@@ -1,0 +1,21 @@
+slug: bull
+name: Bull
+category: mammal
+icon: bull
+stats:
+  mass_kg:        {value: 700,   unit: kg,   source: null, confidence: med, note: "placeholder"}
+  hp:             {value: 600,   unit: hp,   source: null, confidence: low, note: "modeled"}
+  flat_armor:     {value: 4,     unit: hp,   source: null, confidence: low, note: "hide/neck proxy"}
+  pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
+  damage_per_hit: {value: 35,    unit: hp,   source: null, confidence: low, note: "gore/charge proxy"}
+  attack_rate:    {value: 0.6,   unit: hz,   source: null, confidence: low, note: "goring attempts in contact"}
+  reach_m:        {value: 1.2,   unit: m,    source: null, confidence: low, note: "horn/head reach"}
+  speed_sprint_mps: {value: 12.0, unit: m/s, source: null, confidence: med, note: "charge speed"}
+  footprint_m2:   {value: 1.6,   unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.95,  unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 3.2,  unit: m2,   source: null, confidence: low, note: ""}
+  morale_resolve: {value: 0.65,  unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.5,   unit: "-",  source: null, confidence: low, note: ""}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: "single gore target"}
+flags: {can_climb: false, can_fly: false}
+abilities: [{type: melee}]

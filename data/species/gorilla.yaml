@@ -1,0 +1,23 @@
+slug: gorilla
+name: Gorilla
+category: mammal
+icon: gorilla
+stats:
+  mass_kg:        {value: 160,   unit: kg,   source: null, confidence: med, note: "placeholder"}
+  hp:             {value: 650,   unit: hp,   source: null, confidence: low, note: "modeled"}
+  flat_armor:     {value: 2,     unit: hp,   source: null, confidence: low, note: "skin/muscle proxy"}
+  pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
+  damage_per_hit: {value: 45,    unit: hp,   source: null, confidence: low, note: "swat/grab proxy"}
+  attack_rate:    {value: 0.4,   unit: hz,   source: null, confidence: low, note: ""}
+  reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
+  speed_sprint_mps: {value: 9.0, unit: m/s,  source: null, confidence: med, note: ""}
+  footprint_m2:   {value: 1.0,   unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.7,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 2.8,  unit: m2,   source: null, confidence: low, note: "climbable area for rats"}
+  morale_resolve: {value: 0.7,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.55,  unit: "-",  source: null, confidence: low, note: ""}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: low, note: "overridden by sweep below"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: sweep, targets_per_hit: 2}

@@ -1,0 +1,22 @@
+slug: hunter
+name: Hunter (rifle)
+category: human
+icon: hunter
+stats:
+  mass_kg:        {value: 80,    unit: kg,   source: null, confidence: med, note: "placeholder"}
+  hp:             {value: 100,   unit: hp,   source: null, confidence: low, note: "human-scale, modeled"}
+  flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: "no armor"}
+  pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
+  damage_per_hit: {value: 55,    unit: hp,   source: null, confidence: low, note: "rifle wound proxy per connecting shot"}
+  attack_rate:    {value: 0.4,   unit: hz,   source: null, confidence: low, note: "aimed shots/sec burst; reload cycle applied"}
+  reach_m:        {value: 0.5,   unit: m,    source: null, confidence: med, note: "melee fallback not modeled in Tier A v1"}
+  speed_sprint_mps: {value: 6.0, unit: m/s,  source: null, confidence: med, note: ""}
+  footprint_m2:   {value: 0.35,  unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.35,  unit: m,    source: null, confidence: med, note: ""}
+  surface_area_m2: {value: 1.8,  unit: m2,   source: null, confidence: low, note: "climbable area for rats"}
+  morale_resolve: {value: 0.6,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.65,  unit: "-",  source: null, confidence: low, note: "before range/size falloff"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: "one bullet, one target"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: ranged, ammo: 60, mag_size: 10, reload_s: 4.0, effective_range_m: 400}

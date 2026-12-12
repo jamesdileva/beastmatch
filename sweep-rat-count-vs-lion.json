@@ -1,0 +1,71 @@
+{
+  "kind": "count_sweep",
+  "engine_version": "tier-a-0.2.0",
+  "attacker": "rat",
+  "defender": "lion",
+  "defender_count": 4,
+  "n_runs_per_point": 100,
+  "seed": 42,
+  "points": [
+    {
+      "count": 10,
+      "defender_win_rate": 1.0,
+      "attacker_win_rate": 0.0,
+      "ci_low": 0.9630051925239981,
+      "ci_high": 0.9999999999999999,
+      "outcomes": {
+        "defenders_win": 100
+      },
+      "you_survival_mean_s": null,
+      "duration_mean_s": 87.4275
+    },
+    {
+      "count": 100,
+      "defender_win_rate": 1.0,
+      "attacker_win_rate": 0.0,
+      "ci_low": 0.9630051925239981,
+      "ci_high": 0.9999999999999999,
+      "outcomes": {
+        "defenders_win": 100
+      },
+      "you_survival_mean_s": null,
+      "duration_mean_s": 118.8125
+    },
+    {
+      "count": 1000,
+      "defender_win_rate": 0.0,
+      "attacker_win_rate": 1.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": null,
+      "duration_mean_s": 227.635
+    },
+    {
+      "count": 5000,
+      "defender_win_rate": 0.0,
+      "attacker_win_rate": 1.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": null,
+      "duration_mean_s": 226.4475
+    },
+    {
+      "count": 10000,
+      "defender_win_rate": 0.0,
+      "attacker_win_rate": 1.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": null,
+      "duration_mean_s": 226.4475
+    }
+  ]
+}

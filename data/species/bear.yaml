@@ -1,0 +1,23 @@
+slug: bear
+name: Brown Bear
+category: mammal
+icon: bear
+stats:
+  mass_kg:        {value: 270,   unit: kg,   source: null, confidence: med, note: "placeholder"}
+  hp:             {value: 550,   unit: hp,   source: null, confidence: low, note: "modeled"}
+  flat_armor:     {value: 3,     unit: hp,   source: null, confidence: low, note: "hide/fur proxy"}
+  pct_reduction:  {value: 0.15,  unit: "-",  source: null, confidence: low, note: ""}
+  damage_per_hit: {value: 40,    unit: hp,   source: null, confidence: low, note: "claw/bite proxy"}
+  attack_rate:    {value: 0.5,   unit: hz,   source: null, confidence: low, note: ""}
+  reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
+  speed_sprint_mps: {value: 13.0, unit: m/s, source: null, confidence: med, note: ""}
+  footprint_m2:   {value: 1.3,   unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 3.4,  unit: m2,   source: null, confidence: low, note: ""}
+  morale_resolve: {value: 0.75,  unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.55,  unit: "-",  source: null, confidence: low, note: ""}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: low, note: "overridden by sweep below"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: sweep, targets_per_hit: 2}

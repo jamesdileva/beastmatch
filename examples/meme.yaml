@@ -1,0 +1,43 @@
+format: meme_pick2
+rules:
+  win_condition: elimination
+  time_cap_s: 1800.0
+  attackers_allied: true
+  targeting: nearest
+  arena:
+    size_m: 800.0
+    spawn_radius_m: 300.0
+    terrain: open
+  preset: meme_canon
+  aggression_global: null
+  aggression_overrides: {}
+  morale_break_threshold: 0.5
+  arrival_spread: 0.1
+  engagement_efficiency: 1.0
+sides:
+- name: defenders
+  role: defend
+  include_you: true
+  groups:
+  - species: lion
+    count: 4
+  - species: gorilla
+    count: 5
+- name: attackers
+  role: attack
+  include_you: false
+  groups:
+  - species: hawk
+    count: 50
+  - species: gator
+    count: 10
+  - species: bear
+    count: 3
+  - species: bull
+    count: 7
+  - species: hunter
+    count: 1
+  - species: wolf
+    count: 15
+  - species: rat
+    count: 10000
