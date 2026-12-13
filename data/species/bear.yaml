@@ -7,7 +7,7 @@ stats:
   hp:             {value: 550,   unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 3,     unit: hp,   source: null, confidence: low, note: "hide/fur proxy"}
   pct_reduction:  {value: 0.15,  unit: "-",  source: null, confidence: low, note: ""}
-  damage_per_hit: {value: 40,    unit: hp,   source: null, confidence: low, note: "claw/bite proxy"}
+  damage_per_hit: {value: 40,    unit: hp,   source: src_carnivore_bite_rozycka2024, confidence: low, note: "modeled canine 1627N / carnassial 3176N (Rozycka2024); bear BFQ low for mass (76-84); value retained as claw-swipe + crush proxy, not bite alone; conversion confidence low"}
   attack_rate:    {value: 0.5,   unit: hz,   source: null, confidence: low, note: ""}
   reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
   speed_sprint_mps: {value: 13.0, unit: m/s, source: null, confidence: med, note: ""}

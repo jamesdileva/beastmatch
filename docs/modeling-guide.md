@@ -44,6 +44,23 @@ Worked examples (R1-lite):
   The death roll is represented separately by the `sweep` ability
   (targets_per_hit = 2), not folded into damage.
 
+**R2 comparative bite forces (2026-12-13).** Dry-skull lever models
+(src_carnivore_bite_rozycka2024) estimate canine/carnassial forces of
+lion 2609/4567 N, wolf 1141/2426 N, brown bear 1627/3176 N; the only
+in-vivo lion measurement is a 100–120 kg lioness at 1594 N incisors
+(src_lion_bite_measured2023). Gorilla FEA modelling puts a female
+specimen's molar bite near 1723 N (src_gorilla_bite_fea2010) — popular
+"1300 PSI" claims are unmeasured and unused. Adjustments made:
+lion damage 38→42, wolf 14→18 (lever models underestimate canid bites;
+Ellis et al. 2008 found models at 39–61% of stimulated in-vivo means);
+bear/gorilla/bull damage values retained but re-provenanced (bear =
+claw/crush proxy, gorilla = swat/grab proxy, bull = charge+gore trauma
+per src_bull_gore_intech2022 — no cattle bite-force data exists).
+Hunter aimed rate was corrected to the FM 23-10 bolt-action band
+(10–15/min): nominal 0.4→0.2 shots/s. Gator armor gained measured
+support (osteoderm axial strength ~65 MPa; src_gator_osteoderm_chen2014)
+but its game conversion stays modeled.
+
 Rat throughput caveat (from Step 1 tornado): in Tier A the three stats
 `damage × attack_rate × p_hit` act as one product. Researching bite force
 pins only the damage factor; rat `attack_rate` (repeated biting in

@@ -3,14 +3,14 @@ name: Wolf
 category: mammal
 icon: wolf
 stats:
-  mass_kg:        {value: 45,    unit: kg,   source: null, confidence: med, note: "placeholder"}
+  mass_kg:        {value: 45,    unit: kg,   source: src_wolf_adw, confidence: med, note: "female average 45 kg; males avg 55 kg (range 30-80) per Animal Diversity Web; generic wolf kept at 45"}
   hp:             {value: 120,   unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 1,     unit: hp,   source: null, confidence: low, note: ""}
   pct_reduction:  {value: 0.05,  unit: "-",  source: null, confidence: low, note: ""}
-  damage_per_hit: {value: 14,    unit: hp,   source: null, confidence: low, note: "bite proxy"}
+  damage_per_hit: {value: 18,    unit: hp,   source: src_carnivore_bite_rozycka2024, confidence: low, note: "modeled canine 1141N / carnassial 2426N (Rozycka2024); lever models underestimate canid bites vs in-vivo (Ellis2008); raised 14->18 R2; conversion confidence low"}
   attack_rate:    {value: 0.8,   unit: hz,   source: null, confidence: low, note: ""}
   reach_m:        {value: 0.6,   unit: m,    source: null, confidence: low, note: ""}
-  speed_sprint_mps: {value: 15.0, unit: m/s, source: null, confidence: med, note: ""}
+  speed_sprint_mps: {value: 15.0, unit: m/s, source: src_wolf_adw, confidence: med, note: "burst 55-70 km/h per Animal Diversity Web; 15 m/s = 54 km/h at low end"}
   footprint_m2:   {value: 0.45,  unit: m2,   source: null, confidence: med, note: ""}
   radius_m:       {value: 0.5,   unit: m,    source: null, confidence: low, note: ""}
   surface_area_m2: {value: 1.3,  unit: m2,   source: null, confidence: low, note: ""}

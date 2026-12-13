@@ -166,6 +166,18 @@ your survival time — rat pairs longest at ~29–34s), matching Tier B on
 every sampled meme pair. Remaining divergence: pack focus-fire
 (lion×4 vs wolves×15, −95pp). See `docs/calibration.md`.
 
+**Post-v1 R2 research (done):** remaining species re-verified against
+measured/modeled literature — carnassial bite forces lion 4567 N /
+wolf 2426 N / brown bear 3176 N (Rozycka 2024), measured lioness
+incisors 1594 N (2023), gorilla FEA ~1723 N, bull gore mechanism from
+clinical literature, alligator osteoderm strength ~65 MPa (Chen 2014),
+bolt-action aimed fire 10–15/min (FM 23-10), .308 gel penetration
+16.5–18.3″. Values changed: lion damage 38→42, wolf 14→18, hunter
+attack_rate 0.4→0.2; the rest gained provenance at retained values.
+Spot-check flagged wolf damage as pivotal in Tier A 1v1s
+(gorilla-vs-wolf flipped 92%→37%) — documented in
+`docs/calibration.md` as the top R2b question.
+
 **Sprint 8 Sweeps/Formats/Caveats (done):** the attackers-allied toggle now
 works (builder splits attackers into per-species factions; configs that
 claim unallied attackers in one side are rejected), FFA format reports

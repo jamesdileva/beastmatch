@@ -7,8 +7,8 @@ stats:
   hp:             {value: 100,   unit: hp,   source: null, confidence: low, note: "human-scale, modeled"}
   flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: "no armor"}
   pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
-  damage_per_hit: {value: 55,    unit: hp,   source: null, confidence: low, note: "rifle wound proxy per connecting shot"}
-  attack_rate:    {value: 0.4,   unit: hz,   source: null, confidence: low, note: "aimed shots/sec burst; reload cycle applied"}
+  damage_per_hit: {value: 55,    unit: hp,   source: src_hunter_308gel_brassfetcher, confidence: low, note: ".308 150-165gr gel penetration 16.5-18.3in at ~2800-2930fps (Brass Fetcher tests); catastrophic rifle-wound band retained; conversion confidence low"}
+  attack_rate:    {value: 0.2,   unit: hz,   source: src_hunter_rifle_fm2310, confidence: med, note: "aimed bolt-action fire 10-15 shots/min per FM23-10 (1940); nominal 0.2/s=12/min burst, cyclic ~11/min after mag/reload; lowered from 0.4 R2"}
   reach_m:        {value: 0.5,   unit: m,    source: null, confidence: med, note: "melee fallback not modeled in Tier A v1"}
   speed_sprint_mps: {value: 6.0, unit: m/s,  source: null, confidence: med, note: ""}
   footprint_m2:   {value: 0.35,  unit: m2,   source: null, confidence: med, note: ""}

@@ -5,8 +5,8 @@ icon: gator
 stats:
   mass_kg:        {value: 230,   unit: kg,   source: src_gator_bite_erickson2012, confidence: med, note: "large adult; within Erickson2012 A. mississippiensis sample range 47-297kg (mean 142kg)"}
   hp:             {value: 380,   unit: hp,   source: null, confidence: low, note: "modeled durability"}
-  flat_armor:     {value: 6,     unit: hp,   source: null, confidence: low, note: "osteoderm hide proxy; key vs rat bites"}
-  pct_reduction:  {value: 0.25,  unit: "-",  source: null, confidence: low, note: "thick hide proxy"}
+  flat_armor:     {value: 6,     unit: hp,   source: src_gator_osteoderm_chen2014, confidence: low, note: "osteoderm axial compressive strength ~65MPa, hardness 280-470MPa (Chen2014); supports meaningful flat reduction vs small teeth; game conversion modeled, confidence low"}
+  pct_reduction:  {value: 0.25,  unit: "-",  source: src_gator_osteoderm_chen2014, confidence: low, note: "dermal armor (osteoderm scutes + collagen toughening, Chen2014); conversion modeled"}
   damage_per_hit: {value: 70,    unit: hp,   source: src_gator_bite_erickson2012, confidence: low, note: "scaled molariform bite ~7.2kN at 230kg (5117N@142kg, mass^0.708); tooth pressures >> bone shear 65-71MPa; catastrophic crush band; death roll represented by sweep ability; conversion confidence low"}
   attack_rate:    {value: 0.3,   unit: hz,   source: null, confidence: low, note: "bite attempts per second in contact"}
   reach_m:        {value: 1.0,   unit: m,    source: null, confidence: low, note: ""}

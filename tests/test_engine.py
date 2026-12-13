@@ -231,16 +231,17 @@ def test_golden_seed_regression(species_map):
     rules OR researched stats changed: bump ENGINE_VERSION (rules) or re-pin
     with a note (stats) — never silently (see implementation.md:443).
     Re-pinned post-v1 for calibrated defaults (allocation_concentration=0.5,
-    aerial_targetability=0.1; fit in docs/calibration.md)."""
+    aerial_targetability=0.1; fit in docs/calibration.md), then R2 stats
+    (lion damage 38->42, wolf 14->18, hunter attack_rate 0.4->0.2)."""
     cfg = build_meme_scenario(("lion", "gorilla"))
     result = tier_a_run(cfg, species_map, run_rngs(7, 1)[0], record_timeline=False)
     assert result.outcome == "attackers_win"
-    assert result.duration_s == pytest.approx(23.25, abs=0.26)
+    assert result.duration_s == pytest.approx(21.75, abs=0.26)
     assert result.survivors_by_species == {
         "human": 0,
         "lion": 4,
         "gorilla": 5,
-        "hawk": 46,
+        "hawk": 48,
         "gator": 10,
         "bear": 3,
         "bull": 7,

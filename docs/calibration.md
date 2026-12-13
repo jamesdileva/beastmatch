@@ -79,6 +79,26 @@ solver is flat — all 36 pairs at 0% defender wins, ranked by your
 survival time (rat pairs longest, ~29–34s). That matches Tier B on
 every sampled meme pair.
 
+## R2 stat updates (post-v1) — spot-check effects
+
+R2 research (see `docs/modeling-guide.md`) changed three values:
+lion damage 38→42, wolf damage 14→18 (modeled carnassial forces,
+Rozycka 2024), hunter attack_rate 0.4→0.2 (FM 23-10 aimed-fire band).
+Spot-check (n=100/20, seed 42) on affected cases:
+
+| Case | Pre-R2 Δ | Post-R2 Δ | Note |
+|------|---------:|----------:|------|
+| lion×4 vs wolf×15 | −95pp | −90pp (A 0%, B 90%) | B duration 42s→218s: stronger wolves wound lions into long spatial stalemates |
+| gorilla×5 vs wolf×15 | −8pp | **−63pp (A 37%, B 100%)** | Wolf damage is pivotal in Tier A 1v1s; +4 damage flipped the case |
+| hunter×1 vs lion×4 | 0pp | 0pp | unchanged |
+| meme lion+gorilla | 0pp | 0pp | unchanged |
+
+The gorilla/wolf flip is a genuine sensitivity finding, not hidden:
+wolf `damage_per_hit` conversion (canine 1141 N vs carnassial 2426 N
+basis) is now the top R2b question. Species stats were **not** tuned
+back to fit Tier B — calibration knobs exist for that — but the suite
+should be re-run in full after any wolf-damage revision.
+
 ## Residual divergences (justified exceptions)
 
 1. **lion×4 vs wolf×15 (−95pp).** Tier A lets all 15 wolves apply

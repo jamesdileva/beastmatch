@@ -7,7 +7,7 @@ stats:
   hp:             {value: 600,   unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 4,     unit: hp,   source: null, confidence: low, note: "hide/neck proxy"}
   pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
-  damage_per_hit: {value: 35,    unit: hp,   source: null, confidence: low, note: "gore/charge proxy"}
+  damage_per_hit: {value: 35,    unit: hp,   source: src_bull_gore_intech2022, confidence: low, note: "gore = charge momentum + neck toss (blunt/penetrating); clinical series ~58% blunt / 42% penetrating; no cattle bite-force data exists; value retained as modeled gore proxy; conversion confidence low"}
   attack_rate:    {value: 0.6,   unit: hz,   source: null, confidence: low, note: "goring attempts in contact"}
   reach_m:        {value: 1.2,   unit: m,    source: null, confidence: low, note: "horn/head reach"}
   speed_sprint_mps: {value: 12.0, unit: m/s, source: null, confidence: med, note: "charge speed"}

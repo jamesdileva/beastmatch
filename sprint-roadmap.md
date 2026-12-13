@@ -64,8 +64,9 @@ Sprint 9 Polish & Release (done — **v1.0.0 tagged**).
 **Post-v1 backlog (priority order):** (1) calibration levers — DONE
 post-v1 (`tier-a-0.3.0`: allocation γ=0.5 + aerial 0.1 adopted, mean |Δ|
 23.7→7.1pp, 13/15 PASS; screening fitted+rejected; pack focus-fire remains);
-(2) R2 research: remaining species/stats + low-confidence stats flagged by
-sensitivity; (3) true clean-VM install test before wider distribution;
+(2) R2 research: DONE post-v1 (lion/wolf/bear/gorilla/bull/gator-armor/
+hunter re-sourced; lion dmg 42, wolf dmg 18, hunter rate 0.2; wolf-damage
+conversion flagged as top R2b question by calibration spot-check); (3) true clean-VM install test before wider distribution;
 (4) roster expansion R3 (needs terrain work for aquatic species);
 (5) arena frame interpolation (needs agent IDs in wire format), solver-job
 cancellation, casualty bands.

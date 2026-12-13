@@ -7,7 +7,7 @@ stats:
   hp:             {value: 650,   unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 2,     unit: hp,   source: null, confidence: low, note: "skin/muscle proxy"}
   pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
-  damage_per_hit: {value: 45,    unit: hp,   source: null, confidence: low, note: "swat/grab proxy"}
+  damage_per_hit: {value: 45,    unit: hp,   source: src_gorilla_bite_fea2010, confidence: low, note: "FEA modeled molar bite ~1723N for female specimen (Wroe2010 via secondary summary); no live measurement exists and popular 1300psi claims are unmeasured; value retained as swat/grab upper-body strike proxy, not bite alone; conversion confidence low"}
   attack_rate:    {value: 0.4,   unit: hz,   source: null, confidence: low, note: ""}
   reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
   speed_sprint_mps: {value: 9.0, unit: m/s,  source: null, confidence: med, note: ""}

@@ -57,3 +57,65 @@ sources:
     citation: "Sustaita D., Hertel F. (2010). Journal of Experimental Biology 213(15): 2617-2628."
     url: "https://journals.biologists.com/jeb/article/213/15/2617/9715/In-vivo-bite-and-grip-forces-morphology-and-prey"
     notes: "Accipiter hawks grip harder than falcons mass-adjusted (falcons bite harder). Hawks kill primarily with feet (thoracic compression/suffocation). Supports modeling hawk damage as talon grip effect, not dive impact shock."
+
+  # ---- R2 additions (2026-12-13) ----
+
+  - id: src_carnivore_bite_rozycka2024
+    title: "Craniometric Characteristics of Selected Carnivora Species Kept in Captivity in Relation to Bite Force and Bending Strength of the Upper Canines"
+    citation: "Rozycka K. et al. (2024). Animals 14(9):1367. DOI: 10.3390/ani14091367 (PMC11083096)."
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11083096/"
+    notes: "Dry-skull lever-model estimates (5 skulls/species): Panthera leo canine 2609 N / carnassial 4567 N; Canis lupus canine 1141 N / carnassial 2426 N; Ursus arctos canine 1627 N / carnassial 3176 N. Bear BFQ is low (76-84) for its mass. Modeled, not measured in vivo; lever models are known to underestimate dog bites (Ellis et al. 2008: models 39-61% of stimulated in-vivo means)."
+
+  - id: src_lion_bite_measured2023
+    title: "Measurement of voluntary bite forces in large carnivores using a semi-automated reward-driven system"
+    citation: "van der Meijden A. et al. (2023). Journal of Experimental Biology 226(7): jeb245255."
+    url: "https://journals.biologists.com/jeb/article/226/7/jeb245255/306239/Measurement-of-voluntary-bite-forces-in-large"
+    notes: "Only direct in-vivo lion measurement found: captive lioness (est. 100-120 kg) max incisor bite 1594 N voluntary. Dry-skull canine estimates for lion span 1104-1768 N; female/front-teeth value is a floor for a large male."
+
+  - id: src_lion_handbook2009
+    title: "Panthera leo (Handbook of the Mammals of the World species account)"
+    citation: "Wilson D.E., Mittermeier R.A. (2009). Handbook of the Mammals of the World. Descriptive notes via Zenodo record 10.5281/zenodo.6772703."
+    url: "https://doi.org/10.5281/zenodo.6772703"
+    notes: "Adult male weight 190 kg average (150-225 kg range), female 126 kg. Our lion mass=190 kg matches the male average."
+
+  - id: src_lion_speed_wilson2018
+    title: "Biomechanics of predator-prey arms race in lion, zebra, cheetah and impala"
+    citation: "Wilson A.M. et al. (2018). Nature 554: 183-188. DOI: 10.1038/nature25479."
+    url: "https://doi.org/10.1038/nature25479"
+    notes: "GPS/IMU collars on wild lions: top speed recorded 74.1 km/h (20.6 m/s) in one study summary; typical fast runs ~48-59 km/h. Our 16 m/s (57.6 km/h) burst speed sits in the fast-run range."
+
+  - id: src_wolf_adw
+    title: "Canis lupus (gray wolf) — Animal Diversity Web species account"
+    citation: "Dewey T., Smith J. (2002). Animal Diversity Web, University of Michigan."
+    url: "https://animaldiversity.org/accounts/Canis_lupus/"
+    notes: "Males 30-80 kg (avg 55), females 23-55 kg (avg 45); running speeds up to 55-70 km/h. Our generic wolf (45 kg, 15 m/s=54 km/h) is a smaller/average individual at the burst low end."
+
+  - id: src_gorilla_bite_fea2010
+    title: "Gorilla bite force — finite-element modelling summaries (Wroe et al. 2010)"
+    citation: "Wroe S. et al. (2010) finite-element bite-force modelling of primate skulls, as summarised in secondary sources read for R2."
+    url: "https://critterpages.com/how-strong-is-a-gorilla/"
+    notes: "Secondary summary reporting ~1723 N at the second molar for a modelled Gorilla gorilla specimen (female skulls in the study; silverback presumably higher). No live gorilla bite measurement exists; popular '1300 PSI' and strength-multiple claims are unmeasured folklore and are NOT used. Gorilla damage in our model is a swat/grab strike proxy, not bite force alone."
+
+  - id: src_bull_gore_intech2022
+    title: "Appropriate Protective Measures for the Prevention of Animal-related Goring Injuries"
+    citation: "Puranik A.K., Cardoz A.V. (2022). IntechOpen chapter, DOI via intechopen.com/chapters/85284."
+    url: "https://www.intechopen.com/chapters/85284"
+    notes: "Bull goring mechanism: charge with lowered head/neck flexion, horn penetration driven by body weight+acceleration, then circular head toss causing shearing; severity scales with bull velocity and weight. Clinical series (Maity et al. 2022, PMC9883671) found bull attacks 58% blunt / 42% penetrating. No cattle bite-force measurements found; bull damage remains a modeled gore/headbutt proxy."
+
+  - id: src_gator_osteoderm_chen2014
+    title: "Alligator osteoderms: Mechanical behavior and hierarchical structure"
+    citation: "Chen I.H., Yang W., Meyers M.A. (2014). Materials Science and Engineering C 35: 441-448."
+    url: "https://meyersgroup.ucsd.edu/papers/journals/Meyers%20381.pdf"
+    notes: "American alligator scutes: axial (through-thickness, predator-tooth direction) compressive strength ~65 MPa (UTS ~67 MPa), toughness ~10-11 MJ/m3, surface hardness 280-470 MPa (comparable to cancellous bone ~479 MPa), collagen toughening. Supports meaningful flat armor vs small teeth; game flat_armor=6 conversion remains modeled."
+
+  - id: src_hunter_rifle_fm2310
+    title: "FM 23-10: U.S. Rifle, Caliber .30, M1903 (Basic Field Manual)"
+    citation: "U.S. War Department (1940). FM 23-10, Government Printing Office."
+    url: "https://www.ibiblio.org/hyperwar/USA/ref/FM/PDFs/FM23-10.pdf"
+    notes: "Bolt-action aimed fire: maximum rate of accurate fire 10-15 shots/minute (skill/visibility dependent), decreasing effectiveness with range; rapid-fire training to 10-15 accurate shots/min. Basis for hunter attack_rate 0.4->0.2/s nominal burst (cyclic ~11/min with mag+reload)."
+
+  - id: src_hunter_308gel_brassfetcher
+    title: "308 Winchester 10 Percent Ballistic Gelatin Tests"
+    citation: "Brass Fetcher ballistic testing summary tables (308 Winchester)."
+    url: "https://brassfetcher.com/Ballistic%20Gelatin%20Tests/308%20Win%2010%20Percent%20Ballistic%20Gelatin.html"
+    notes: "150-165 gr .308 loads at ~2800-2930 fps penetrated 16.5-18.3 inches in 10% ballistic gelatin (FBI-style soft-tissue simulant). Supports retaining hunter damage=55 catastrophic-rifle-wound band; conversion to game HP remains modeled."

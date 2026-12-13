@@ -3,14 +3,14 @@ name: Lion
 category: mammal
 icon: lion
 stats:
-  mass_kg:        {value: 190,   unit: kg,   source: null, confidence: med, note: "placeholder"}
+  mass_kg:        {value: 190,   unit: kg,   source: src_lion_handbook2009, confidence: med, note: "adult male average 190 kg (range 150-225 kg, Wilson & Mittermeier 2009)"}
   hp:             {value: 420,   unit: hp,   source: null, confidence: low, note: "modeled"}
   flat_armor:     {value: 2,     unit: hp,   source: null, confidence: low, note: "hide/mane proxy"}
   pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
-  damage_per_hit: {value: 38,    unit: hp,   source: null, confidence: low, note: "claw/bite proxy"}
+  damage_per_hit: {value: 42,    unit: hp,   source: "src_carnivore_bite_rozycka2024;src_lion_bite_measured2023", confidence: low, note: "modeled canine 2609N / carnassial 4567N (Rozycka2024 dry-skull); measured lioness incisor 1594N in vivo (2023); raised 38->42 R2; conversion confidence low"}
   attack_rate:    {value: 0.6,   unit: hz,   source: null, confidence: low, note: ""}
   reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
-  speed_sprint_mps: {value: 16.0, unit: m/s, source: null, confidence: med, note: ""}
+  speed_sprint_mps: {value: 16.0, unit: m/s, source: src_lion_speed_wilson2018, confidence: med, note: "burst speed; Wilson2018 GPS collars: typical fast runs ~48-59 km/h, top recorded 74.1 km/h (20.6 m/s); 16 m/s = 57.6 km/h in-range"}
   footprint_m2:   {value: 0.9,   unit: m2,   source: null, confidence: med, note: ""}
   radius_m:       {value: 0.65,  unit: m,    source: null, confidence: low, note: ""}
   surface_area_m2: {value: 2.6,  unit: m2,   source: null, confidence: low, note: "climbable area for rats"}
