@@ -2,10 +2,21 @@
   import * as echarts from "echarts";
   import { onDestroy, onMount } from "svelte";
   import BatchView from "./BatchView.svelte";
-  import { createBatch, createSolver, getSolver, listProfiles, memeCounts, pct, subscribeJob } from "./api";
+  import {
+    createBatch,
+    createReplay,
+    createScenario,
+    createSolver,
+    getSolver,
+    listProfiles,
+    memeCounts,
+    pct,
+    subscribeJob,
+  } from "./api";
   import type { Profile, SolverRanking } from "./types";
 
   export let onOpenBatch: (id: number) => void;
+  export let onOpenArena: ((replayId: number) => void) | undefined = undefined;
 
   let counts: Record<string, number> = {};
   let speciesOrder: string[] = [];
@@ -86,6 +97,20 @@
       );
     } catch (e) {
       error = String(e);
+      busy = false;
+    }
+  }
+
+  async function watchSelected() {
+    error = "";
+    busy = true;
+    try {
+      const scenario = await createScenario("arena-watch", buildConfig(selected));
+      const replay = await createReplay({ scenario_id: scenario.id, profile_id: profileId, seed });
+      onOpenArena?.(replay.id);
+    } catch (e) {
+      error = String(e);
+    } finally {
       busy = false;
     }
   }
@@ -188,7 +213,7 @@
 </script>
 
 {#if openBatchId !== null}
-  <BatchView batchId={openBatchId} onBack={() => (openBatchId = null)} />
+  <BatchView batchId={openBatchId} onBack={() => (openBatchId = null)} {onOpenArena} />
 {:else}
 <div class="card">
   <h2>Meme Solver — pick 2 defenders</h2>
@@ -241,6 +266,9 @@
   <div style="display:flex;gap:0.6rem;margin-top:1rem">
     <button class="primary" disabled={selected.length !== 2 || busy} on:click={runPair}>Run selected pair</button>
     <button disabled={busy} on:click={runAll}>Run all 36 pairs</button>
+    {#if onOpenArena}
+      <button disabled={selected.length !== 2 || busy} on:click={watchSelected}>▶ Watch Tier B</button>
+    {/if}
   </div>
   {#if pairProgress}
     <p class="muted">Pair batch: {pairProgress.done}/{pairProgress.total} runs</p>

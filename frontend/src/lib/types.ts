@@ -95,6 +95,17 @@ export interface SolverPayload {
   rankings: SolverRanking[] | null;
 }
 
+export interface Replay {
+  id: number;
+  scenario_id: number | null;
+  profile_id: number;
+  tier: string;
+  seed: number;
+  engine_version: string;
+  engine_mismatch: boolean;
+  created_at: string;
+}
+
 export interface ScenarioPayload {
   id: number;
   name: string;

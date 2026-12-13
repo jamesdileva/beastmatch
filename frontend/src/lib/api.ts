@@ -2,6 +2,7 @@ import type {
   Batch,
   JobSnapshot,
   Profile,
+  Replay,
   RunRow,
   ScenarioPayload,
   SolverPayload,
@@ -64,6 +65,10 @@ export const listRuns = (id: number, limit = 5000) =>
 export const cancelBatch = (id: number) => sendJSON<any>("POST", `/api/batches/${id}/cancel`);
 export const deleteBatch = (id: number) => sendJSON<any>("DELETE", `/api/batches/${id}`);
 export const batchExportURL = (id: number, format: "json" | "csv") => `/api/batches/${id}/export?format=${format}`;
+
+export const createReplay = (body: { scenario_id?: number; config?: any; profile_id?: number | null; seed?: number }) =>
+  sendJSON<Replay>("POST", "/api/replays", body);
+export const getReplay = (id: number) => getJSON<Replay>(`/api/replays/${id}`);
 
 export const createSolver = (body: {
   profile_id?: number | null;

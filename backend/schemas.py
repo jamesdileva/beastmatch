@@ -61,6 +61,13 @@ class BatchCreate(BaseModel):
     workers: int = Field(default=0, ge=0, description="0 = auto (CPUs-1)")
 
 
+class ReplayCreate(BaseModel):
+    scenario_id: int | None = None
+    config: ScenarioConfig | None = None
+    profile_id: int | None = None
+    seed: int = 42
+
+
 class SolverCreate(BaseModel):
     profile_id: int | None = None
     n_runs: int = Field(default=200, ge=1, le=50000)

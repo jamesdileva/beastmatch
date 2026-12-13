@@ -126,6 +126,23 @@ runs one battle headless; `bench-b` measures perf — **10,496 agents at
 grid-vs-KD-tree/Numba decision). Deterministic per seed; invariants tested.
 Not yet wired to the UI — that's Sprint 6 (live arena over WebSocket).
 
+**Sprint 6 Live Arena (done — Milestone 2):** replays are persisted
+(schema v3: config + seed + engine version) and streamed from a steppable
+server-side Tier B session over `/ws/arena/{id}` — binary frames, stats,
+death events, play/pause/speed (0.25–16×), and seek/scrub via keyframe
+restore + fast-forward re-simulation. The SPA arena view decodes frames
+(`frontend/src/lib/frameDecoder.ts`), renders species-colored Canvas dots
+with HP tint, LOD sizing, pan/zoom/follow-you cameras, minimap, HUD
+(time, side counts, your HP bar), event ticker, and an engine-mismatch
+warning. "Watch in Tier B arena" buttons live on batch results and the
+solver (deep-link: `/#arena=<replayId>`). Render spike: 20k dots at
+59.6 fps / 2.05 ms avg draw (Canvas 2D chosen, no PixiJS) — see
+`spike-results.md`. Frozen exe verified including a live WebSocket arena
+session. Known v1 limits: frames render latest-only (no cross-frame
+interpolation — dead-agent omission breaks index correspondence; needs
+agent IDs in a future frame-format revision); solver jobs aren't
+cancellable mid-flight.
+
 ## Model notes (v0.1 simplifications)
 
 - Results are **conditional on the stat blocks and model**, not biological truth.

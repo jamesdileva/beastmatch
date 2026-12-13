@@ -34,6 +34,12 @@ Budget: ≤30 ms/step → **PASS with ~3× headroom**. Decisions:
 Known scaling caveat: timings are for this machine; denser custom scenarios
 (multiple 10k swarms per side) will cost more — re-bench before Sprint 6 LOD work.
 
-## Render spike: NOT DONE
+## Render spike: DONE (Sprint 6) — Canvas 2D sufficient, no PixiJS
 
-Canvas 2D 10k–20k dots over WebSocket unmeasured; canvas-vs-WebGL decision deferred to Sprint 5/6 spike.
+Headless Edge (CDP-driven, 1280×720, 20,000 moving species-batched dots):
+**59.6 fps, avg draw 2.05 ms, p95 draw 2.80 ms**. Decision: Canvas 2D with
+species-batched `fillRect` calls (server frames are cohort-contiguous, so
+fillStyle changes are rare), LOD point sizing above 5k agents, HP-tint
+second pass. PixiJS/WebGL not needed at meme scale. Caveat: headless Edge
+with software rasterization; GPU-backed browsers should be comparable or
+better. Revisit only if custom scenarios exceed ~50k agents.

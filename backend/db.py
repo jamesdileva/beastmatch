@@ -14,7 +14,7 @@ from pathlib import Path
 from sqlalchemy import CheckConstraint, Float, ForeignKey, Integer, String, Text, create_engine, inspect, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class Base(DeclarativeBase):
@@ -125,6 +125,19 @@ class RunRow(Base):
     stats_json: Mapped[str] = mapped_column(Text, default="{}")
 
 
+class ReplayRow(Base):
+    __tablename__ = "replays"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    scenario_id: Mapped[int | None] = mapped_column(ForeignKey("scenarios.id"), nullable=True)
+    profile_id: Mapped[int] = mapped_column(ForeignKey("profiles.id"))
+    tier: Mapped[str] = mapped_column(String, default="B")
+    seed: Mapped[int] = mapped_column(Integer, default=42)
+    engine_version: Mapped[str] = mapped_column(String, default="")
+    config_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
+
+
 class AppMetaRow(Base):
     __tablename__ = "app_meta"
 
@@ -144,7 +157,12 @@ def _migrate_v2(engine) -> None:
     Base.metadata.create_all(engine)
 
 
-MIGRATIONS = {1: _migrate_v1, 2: _migrate_v2}
+def _migrate_v3(engine) -> None:
+    # Sprint 6: replays table (seed + config + engine_version pin)
+    Base.metadata.create_all(engine)
+
+
+MIGRATIONS = {1: _migrate_v1, 2: _migrate_v2, 3: _migrate_v3}
 
 
 def get_schema_version(engine) -> int:

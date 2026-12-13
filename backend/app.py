@@ -10,24 +10,28 @@ import asyncio
 import csv
 import io
 import json
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from backend import services
-from backend.db import BatchRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
-from backend.jobs import JobManager, create_scenario_row
+from backend.arena import ArenaSession
+from backend.db import BatchRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
+from backend.jobs import JobManager, create_scenario_row, resolved_species_map
 from backend.schemas import (
     BatchCreate,
     ProfileClone,
     ProfileCreate,
     ProfileImport,
     ProfileOut,
+    ReplayCreate,
     ScenarioCreate,
     SolverCreate,
     StatEdit,
@@ -457,6 +461,160 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if session.get(SolverJobRow, solver_id) is None:
             raise HTTPException(status_code=404, detail=f"solver job {solver_id} not found")
         return StreamingResponse(_event_stream("solver", solver_id, request), media_type="text/event-stream")
+
+    # -- replays + Live Arena WebSocket (Sprint 6) --------------------------------
+
+    def _replay_payload(row: ReplayRow) -> dict:
+        return {
+            "id": row.id,
+            "scenario_id": row.scenario_id,
+            "profile_id": row.profile_id,
+            "tier": row.tier,
+            "seed": row.seed,
+            "engine_version": row.engine_version,
+            "engine_mismatch": row.engine_version != ENGINE_VERSION,
+            "created_at": row.created_at,
+        }
+
+    @app.post("/api/replays", status_code=201)
+    def create_replay(body: ReplayCreate, session: Session = Depends(get_session)):
+        if body.config is not None:
+            scenario = create_scenario_row(session, body.config.format, body.config)
+            cfg = body.config
+        elif body.scenario_id is not None:
+            scenario = _get_scenario(session, body.scenario_id)
+            from beastmatch.config import ScenarioConfig as _SC
+
+            cfg = _SC.model_validate(json.loads(scenario.config_json))
+        else:
+            raise HTTPException(status_code=400, detail="provide either scenario_id or config")
+        try:
+            profile = services.get_profile(session, body.profile_id) if body.profile_id is not None else services.default_profile(session)
+        except services.NotFoundError as exc:
+            raise _map_errors(exc) from exc
+        row = ReplayRow(
+            scenario_id=scenario.id,
+            profile_id=profile.id,
+            tier="B",
+            seed=body.seed,
+            engine_version=ENGINE_VERSION,
+            config_json=cfg.canonical_json(),
+        )
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        return _replay_payload(row)
+
+    @app.get("/api/replays/{replay_id}")
+    def get_replay(replay_id: int, session: Session = Depends(get_session)):
+        row = session.get(ReplayRow, replay_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"replay {replay_id} not found")
+        return _replay_payload(row)
+
+    @app.websocket("/ws/arena/{replay_id}")
+    async def arena_ws(websocket: WebSocket, replay_id: int):
+        await websocket.accept()
+        with job_manager._factory() as session:
+            row = session.get(ReplayRow, replay_id)
+            if row is None:
+                await websocket.send_json({"type": "error", "error": f"replay {replay_id} not found"})
+                await websocket.close(code=4404)
+                return
+            from beastmatch.config import ScenarioConfig as _SC
+
+            cfg = _SC.model_validate(json.loads(row.config_json))
+            species_map = resolved_species_map(session, row.profile_id)
+            replay_engine = row.engine_version
+            seed = row.seed
+        arena = await asyncio.to_thread(ArenaSession, cfg, species_map, seed)
+        world = arena.world
+        await websocket.send_json(
+            {
+                "type": "meta",
+                "replay_id": replay_id,
+                "engine_version": ENGINE_VERSION,
+                "replay_engine_version": replay_engine,
+                "engine_mismatch": replay_engine != ENGINE_VERSION,
+                "seed": seed,
+                "arena_size_m": float(world.arena_half * 2),
+                "species": [{"slug": s.slug, "name": s.name} for s in world.species_list],
+                "sides": list(world.side_names),
+            }
+        )
+        await websocket.send_bytes(arena.frame_bytes())
+        await websocket.send_json(arena.stats())
+
+        playing = True
+        speed = 1.0
+        credit = 0.0
+        last = time.monotonic()
+        last_stats = 0.0
+        end_sent = arena.ended
+        if end_sent:
+            await websocket.send_json({"type": "event", "event": "end", "outcome": arena.outcome, "t": arena.t})
+        try:
+            while True:
+                now = time.monotonic()
+                elapsed = now - last
+                last = now
+                try:
+                    raw = await asyncio.wait_for(websocket.receive_text(), timeout=0.05)
+                except TimeoutError:
+                    raw = None
+                # WebSocketDisconnect propagates to the outer handler (do not swallow:
+                # receive_text on a closed socket raises it repeatedly -> busy loop)
+                if raw is not None:
+                    try:
+                        op = json.loads(raw)
+                    except Exception:
+                        op = {}
+                    action = op.get("op")
+                    if action == "pause":
+                        playing = False
+                        await websocket.send_json(arena.stats())
+                    elif action == "play":
+                        playing = True
+                    elif action == "speed":
+                        try:
+                            speed = min(max(float(op.get("value", 1.0)), 0.25), 16.0)
+                        except Exception:
+                            pass
+                        await websocket.send_json(arena.stats())
+                    elif action == "seek":
+                        try:
+                            target_t = float(op.get("t", 0.0))
+                        except Exception:
+                            target_t = 0.0
+                        await asyncio.to_thread(arena.seek, target_t)
+                        credit = 0.0
+                        end_sent = arena.ended
+                        await websocket.send_bytes(arena.frame_bytes())
+                        await websocket.send_json(arena.stats())
+                        if end_sent:
+                            await websocket.send_json({"type": "event", "event": "end", "outcome": arena.outcome, "t": arena.t})
+                    elif action == "ping":
+                        await websocket.send_json({"type": "pong"})
+                if playing and not arena.ended:
+                    credit += elapsed * speed
+                    steps = int(credit / 0.1)
+                    credit -= steps * 0.1
+                    if credit > 0.1 * 64:
+                        credit = 0.1 * 64  # drop backlog rather than spiral after a stall
+                    if steps > 0:
+                        events = await asyncio.to_thread(arena.advance, min(steps, 64))
+                        await websocket.send_bytes(arena.frame_bytes())
+                        for event in events:
+                            await websocket.send_json({"type": "event", **event})
+                        if time.monotonic() - last_stats >= 0.25 or arena.ended:
+                            last_stats = time.monotonic()
+                            await websocket.send_json(arena.stats())
+                        if arena.ended and not end_sent:
+                            end_sent = True
+                            await websocket.send_json({"type": "event", "event": "end", "outcome": arena.outcome, "t": arena.t})
+                            await websocket.send_json(arena.stats())
+        except WebSocketDisconnect:
+            return
 
     static_dir = Path(__file__).resolve().parent / "static"
     if static_dir.is_dir():

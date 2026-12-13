@@ -4,6 +4,7 @@
   import {
     batchExportURL,
     cancelBatch,
+    createReplay,
     getBatch,
     getScenario,
     listProfiles,
@@ -16,6 +17,7 @@
 
   export let batchId: number;
   export let onBack: (() => void) | undefined = undefined;
+  export let onOpenArena: ((replayId: number) => void) | undefined = undefined;
 
   let batch: Batch | null = null;
   let runs: RunRow[] = [];
@@ -104,6 +106,25 @@
     await load();
   }
 
+  let watchBusy = false;
+  async function watchArena() {
+    if (!batch) return;
+    watchBusy = true;
+    error = "";
+    try {
+      const replay = await createReplay({
+        scenario_id: batch.scenario_id,
+        profile_id: batch.profile_id,
+        seed: batch.base_seed,
+      });
+      onOpenArena?.(replay.id);
+    } catch (e) {
+      error = String(e);
+    } finally {
+      watchBusy = false;
+    }
+  }
+
   onMount(load);
   onDestroy(() => unsubscribe?.());
 </script>
@@ -156,6 +177,9 @@
     {/if}
 
     <p style="margin-top:1rem">
+      {#if onOpenArena}
+        <button class="primary" disabled={watchBusy} on:click={watchArena}>▶ Watch in Tier B arena</button>
+      {/if}
       <a href={batchExportURL(batch.id, "json")} target="_blank" rel="noreferrer">Export JSON</a>
       ·
       <a href={batchExportURL(batch.id, "csv")} target="_blank" rel="noreferrer">Export runs CSV</a>
