@@ -133,6 +133,20 @@ export interface CalibrationRun {
   finished_at: string | null;
 }
 
+export interface SweepPayload {
+  id: number;
+  kind: string;
+  status: string;
+  done: number | null;
+  total: number | null;
+  error: string | null;
+  engine_version: string;
+  params: Record<string, unknown>;
+  results: any;
+  created_at: string;
+  finished_at: string | null;
+}
+
 export interface Replay {
   id: number;
   scenario_id: number | null;

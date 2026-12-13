@@ -19,6 +19,7 @@ python -m beastmatch run --scenario examples/meme.yaml --n 100
 python -m beastmatch run-b --defenders hawk,rat --seed 42   # Tier B headless battle
 python -m beastmatch bench-b --defenders hawk,rat --steps 300
 python -m beastmatch calibrate --quick --out calibration-results.json
+python -m beastmatch ffa --groups rat=1000,lion=4,wolf=15 --n 100
 ```
 
 `run` evaluates one meme defender pair (you + 2 groups vs. the other 7).
@@ -155,6 +156,19 @@ divergences are documented exceptions in `docs/calibration.md` —
 notably Tier A rat-defender meme win rates run 57–93% above Tier B.
 Treat Tier A as trustworthy for swarm-attacker/non-rat questions,
 directional for pack-focus, aerial, and rat-defence regimes.
+
+**Sprint 8 Sweeps/Formats/Caveats (done):** the attackers-allied toggle now
+works (builder splits attackers into per-species factions; configs that
+claim unallied attackers in one side are rejected), FFA format reports
+last species/cohort in both engines (`python -m beastmatch ffa --groups
+rat=1000,lion=4,wolf=15`), and a Scenario Builder supports arbitrary
+teams/1v1/FFA. Sweeps run as persisted background jobs (schema v5) with a
+UI tab: aggression curves (with CI), count break-even, and the tornado
+chart. A global **ⓘ Caveats panel** (also `docs/model-caveats.md`) explains
+how each engine decides fights — including why lions×4 beat wolves×15 in
+Tier B (queueing caps engaged strength; sweep kills feed one wolf at a
+time) but lose in Tier A (perfect pooled focus-fire) — and how to read
+every result responsibly.
 
 ## Model notes (v0.1 simplifications)
 

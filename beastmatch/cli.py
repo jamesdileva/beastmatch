@@ -335,6 +335,25 @@ def cmd_bench_b(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ffa(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    from beastmatch.solver import build_ffa
+
+    _defs, species_map = _load_species()
+    groups: list[tuple[str, int]] = []
+    for chunk in args.groups.split(","):
+        slug, _, count = chunk.partition("=")
+        groups.append((slug.strip(), int(count)))
+    cfg = build_ffa(groups, preset=args.preset)
+    results, summary = run_batch(cfg, species_map, base_seed=args.seed, n_runs=args.n, workers=_resolve_workers(args.workers))
+    last_species = Counter(r.last_species for r in results)
+    print(f"FFA groups={groups} preset={args.preset} n={args.n} seed={args.seed}")
+    print(f"  outcomes={summary.outcomes}")
+    print(f"  last_species={dict(last_species)}")
+    return 0
+
+
 def cmd_calibrate(args: argparse.Namespace) -> int:
     from beastmatch.calibration import FIT_CANDIDATES, calibration_suite, run_calibration
 
@@ -490,6 +509,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_cal.add_argument("--cases", default=None, help="comma-separated case names to subset")
     p_cal.add_argument("--out", default=None)
     p_cal.set_defaults(func=cmd_calibrate)
+
+    p_ffa = sub.add_parser("ffa", help="free-for-all Tier A batch (each species its own faction)")
+    p_ffa.add_argument("--groups", required=True, help="species=count pairs, e.g. rat=1000,lion=4,wolf=15")
+    p_ffa.add_argument("--n", type=int, default=100)
+    p_ffa.add_argument("--seed", type=int, default=42)
+    p_ffa.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
+    p_ffa.add_argument("--workers", type=int, default=0, help="0=auto, 1=sequential")
+    p_ffa.set_defaults(func=cmd_ffa)
     return parser
 
 

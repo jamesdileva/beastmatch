@@ -2,6 +2,7 @@
   import * as echarts from "echarts";
   import { onDestroy, onMount } from "svelte";
   import BatchView from "./BatchView.svelte";
+  import { buildMemeConfig } from "./scenario";
   import {
     createBatch,
     createReplay,
@@ -17,6 +18,7 @@
 
   export let onOpenBatch: (id: number) => void;
   export let onOpenArena: ((replayId: number) => void) | undefined = undefined;
+  export let onOpenInfo: (() => void) | undefined = undefined;
 
   let counts: Record<string, number> = {};
   let speciesOrder: string[] = [];
@@ -27,6 +29,7 @@
   let targeting = "nearest";
   let ratOverrideOn = false;
   let ratAggression = 1;
+  let attackersAllied = true;
   let nRuns = 200;
   let seed = 42;
   let error = "";
@@ -48,30 +51,12 @@
   }
 
   function buildConfig(pair: string[]) {
-    const defenders = pair.map((s) => ({ species: s, count: counts[s] }));
-    const attackers = speciesOrder
-      .filter((s) => !pair.includes(s))
-      .map((s) => ({ species: s, count: counts[s] }));
-    return {
-      format: "meme_pick2",
-      rules: {
-        win_condition: "elimination",
-        time_cap_s: 1800,
-        attackers_allied: true,
-        targeting,
-        arena: { size_m: 800, spawn_radius_m: 300, terrain: "open" },
-        preset,
-        aggression_global: null,
-        aggression_overrides: ratOverrideOn ? { rat: ratAggression } : {},
-        morale_break_threshold: 0.5,
-        arrival_spread: 0.1,
-        engagement_efficiency: 1.0,
-      },
-      sides: [
-        { name: "defenders", role: "defend", include_you: true, groups: defenders },
-        { name: "attackers", role: "attack", include_you: false, groups: attackers },
-      ],
-    };
+    return buildMemeConfig(speciesOrder, counts, pair, {
+      preset,
+      targeting,
+      aggressionOverrides: ratOverrideOn ? { rat: ratAggression } : {},
+      attackersAllied: attackersAllied,
+    });
   }
 
   async function runPair() {
@@ -128,6 +113,7 @@
         preset,
         targeting,
         aggression_overrides: ratOverrideOn ? { rat: ratAggression } : {},
+        attackers_allied: attackersAllied,
       });
       unsubscribers.push(
         subscribeJob(
@@ -213,7 +199,7 @@
 </script>
 
 {#if openBatchId !== null}
-  <BatchView batchId={openBatchId} onBack={() => (openBatchId = null)} {onOpenArena} />
+  <BatchView batchId={openBatchId} onBack={() => (openBatchId = null)} {onOpenArena} {onOpenInfo} />
 {:else}
 <div class="card">
   <h2>Meme Solver — pick 2 defenders</h2>
@@ -262,6 +248,9 @@
       <input type="range" min="0" max="1" step="0.05" bind:value={ratAggression} disabled={!ratOverrideOn} />
       {ratAggression.toFixed(2)}
     </label>
+    <label style="flex-direction:row;align-items:center;gap:0.4rem" title="Off = each attacker species is its own faction and fights the others too">
+      <input type="checkbox" bind:checked={attackersAllied} /> attackers allied
+    </label>
   </div>
   <div style="display:flex;gap:0.6rem;margin-top:1rem">
     <button class="primary" disabled={selected.length !== 2 || busy} on:click={runPair}>Run selected pair</button>
@@ -279,6 +268,11 @@
     <progress value={solverProgress.done} max={solverProgress.total} />
   {/if}
   {#if error}<p class="error">{error}</p>{/if}
+  <p class="muted" style="margin-top:0.6rem">
+    Tier A is fast cohort arithmetic, calibrated against the spatial Tier B — rat-defender and aerial pairs are known
+    optimistic regimes.
+    {#if onOpenInfo}<button style="padding:0.1rem 0.5rem" on:click={onOpenInfo}>ⓘ Model caveats</button>{/if}
+  </p>
 </div>
 
 {#if rankings}

@@ -66,6 +66,8 @@ class RunResult:
     dead_by_species: dict[str, int] = field(default_factory=dict)
     final_counts: dict[str, int] = field(default_factory=dict)  # committed alive, by cohort label
     timeline: list[dict] = field(default_factory=list)  # sampled every ~1 s
+    last_species: str | None = None  # sole species with survivors at end (FFA reporting)
+    last_cohort: str | None = None  # sole cohort with committed-alive units at end
 
 
 def _contact_class(attacker: ResolvedSpecies, target: ResolvedSpecies) -> str:
@@ -205,6 +207,14 @@ class TierASimulator:
                 # Only a defenders_win if there is a defending side holding the field.
                 if any(s.role == "defend" for s in cfg.sides):
                     return "defenders_win"
+            return None
+
+        if cfg.format == "ffa":
+            present = {c.species.slug for c in cohorts if c.active}
+            if len(present) == 1:
+                return f"{next(iter(present))}_win"
+            if len(present) == 0:
+                return "no_winner"
             return None
 
         alive_sides = []
@@ -402,6 +412,8 @@ class TierASimulator:
             survivors[c.species.slug] = survivors.get(c.species.slug, 0) + c.alive
             dead[c.species.slug] = dead.get(c.species.slug, 0) + c.dead
 
+        species_alive = [slug for slug, count in survivors.items() if count > 0]
+        cohorts_alive = [c.label for c in cohorts if c.committed_alive > 0]
         return RunResult(
             outcome=outcome,
             duration_s=float(t),
@@ -411,6 +423,8 @@ class TierASimulator:
             dead_by_species=dead,
             final_counts={c.label: c.committed_alive for c in cohorts},
             timeline=timeline,
+            last_species=species_alive[0] if len(species_alive) == 1 else None,
+            last_cohort=cohorts_alive[0] if len(cohorts_alive) == 1 else None,
         )
 
 

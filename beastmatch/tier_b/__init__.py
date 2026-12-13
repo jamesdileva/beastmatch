@@ -35,6 +35,8 @@ class TierBResult:
     final_counts: dict[str, int] = field(default_factory=dict)  # non-dead per cohort label
     mean_step_ms: float = 0.0
     world: World | None = None  # final agent state (invariants/debug)
+    last_species: str | None = None
+    last_cohort: str | None = None
 
 
 class TierBSimulator:
@@ -54,6 +56,15 @@ class TierBSimulator:
             ):
                 if any(s.role == "defend" for s in cfg.sides):
                     return "defenders_win"
+            return None
+        if cfg.format == "ffa":
+            present_mask = (world.state == 1) | (world.state == PASSIVE)
+            present_idx = np.unique(world.species_idx[present_mask]) if np.any(present_mask) else np.array([], dtype=int)
+            present_species = [world.species_list[int(i)].slug for i in present_idx]
+            if len(present_species) == 1:
+                return f"{present_species[0]}_win"
+            if len(present_species) == 0:
+                return "no_winner"
             return None
         alive_sides = []
         for idx, side in enumerate(cfg.sides):
@@ -116,6 +127,8 @@ class TierBSimulator:
         final_counts = {
             c.label: int(np.sum((world.cohort_idx == c.index) & (world.state != DEAD))) for c in world.cohorts
         }
+        species_alive = [slug for slug, count in survivors.items() if count > 0]
+        cohorts_alive = [label for label, count in final_counts.items() if count > 0]
         return TierBResult(
             outcome=outcome,
             duration_s=float(t),
@@ -127,6 +140,8 @@ class TierBSimulator:
             final_counts=final_counts,
             mean_step_ms=(1000.0 * elapsed / tick if tick else 0.0),
             world=world,
+            last_species=species_alive[0] if len(species_alive) == 1 else None,
+            last_cohort=cohorts_alive[0] if len(cohorts_alive) == 1 else None,
         )
 
 

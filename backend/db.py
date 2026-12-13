@@ -14,7 +14,7 @@ from pathlib import Path
 from sqlalchemy import CheckConstraint, Float, ForeignKey, Integer, String, Text, create_engine, inspect, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class Base(DeclarativeBase):
@@ -152,6 +152,21 @@ class CalibrationRunRow(Base):
     finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
+class SweepRow(Base):
+    __tablename__ = "sweeps"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String, default="aggression")  # aggression|count|tornado
+    status: Mapped[str] = mapped_column(String, default="queued")
+    profile_id: Mapped[int | None] = mapped_column(ForeignKey("profiles.id"), nullable=True)
+    engine_version: Mapped[str] = mapped_column(String, default="")
+    params_json: Mapped[str] = mapped_column(Text, default="{}")
+    results_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(timezone.utc).isoformat())
+    finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
 class AppMetaRow(Base):
     __tablename__ = "app_meta"
 
@@ -181,7 +196,12 @@ def _migrate_v4(engine) -> None:
     Base.metadata.create_all(engine)
 
 
-MIGRATIONS = {1: _migrate_v1, 2: _migrate_v2, 3: _migrate_v3, 4: _migrate_v4}
+def _migrate_v5(engine) -> None:
+    # Sprint 8: sweeps table
+    Base.metadata.create_all(engine)
+
+
+MIGRATIONS = {1: _migrate_v1, 2: _migrate_v2, 3: _migrate_v3, 4: _migrate_v4, 5: _migrate_v5}
 
 
 def get_schema_version(engine) -> int:

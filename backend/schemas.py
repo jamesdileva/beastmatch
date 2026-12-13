@@ -66,6 +66,18 @@ class CalibrationCreate(BaseModel):
     fit: bool = False
 
 
+class SweepCreate(BaseModel):
+    kind: str = Field(description="aggression | count | tornado")
+    config: ScenarioConfig
+    profile_id: int | None = None
+    species: str | None = None
+    values: list[float] | None = None
+    counts: list[int] | None = None
+    side_name: str | None = None
+    n_runs: int = Field(default=100, ge=1, le=50000)
+    seed: int = 42
+
+
 class ReplayCreate(BaseModel):
     scenario_id: int | None = None
     config: ScenarioConfig | None = None
@@ -80,3 +92,4 @@ class SolverCreate(BaseModel):
     preset: str = "meme_canon"
     targeting: str = "nearest"
     aggression_overrides: dict[str, float] = Field(default_factory=dict)
+    attackers_allied: bool = True

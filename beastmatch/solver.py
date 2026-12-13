@@ -31,6 +31,7 @@ def build_meme_scenario(
     aggression_overrides: dict[str, float] | None = None,
     spawn_radius_m: float = 300.0,
     time_cap_s: float = 1800.0,
+    attackers_allied: bool = True,
 ) -> ScenarioConfig:
     defenders = tuple(defender_slugs)
     if len(defenders) != 2 or len(set(defenders)) != 2:
@@ -40,27 +41,69 @@ def build_meme_scenario(
         raise ValueError(f"unknown meme species {unknown}; known: {MEME_SPECIES}")
 
     attackers = [s for s in MEME_SPECIES if s not in defenders]
+    defender_side = SideConfig(
+        name="defenders",
+        role="defend",
+        include_you=True,
+        groups=[GroupConfig(species=s, count=MEME_COUNTS[s]) for s in defenders],
+    )
+    if attackers_allied:
+        attacker_sides = [
+            SideConfig(
+                name="attackers",
+                role="attack",
+                groups=[GroupConfig(species=s, count=MEME_COUNTS[s]) for s in attackers],
+            )
+        ]
+    else:
+        # Each attacker species is its own faction: they fight you/defenders AND each other.
+        attacker_sides = [
+            SideConfig(
+                name=f"attackers:{s}",
+                role="attack",
+                groups=[GroupConfig(species=s, count=MEME_COUNTS[s])],
+            )
+            for s in attackers
+        ]
     return ScenarioConfig(
         format="meme_pick2",
         rules=RulesConfig(
             preset=preset,  # type: ignore[arg-type]
             targeting=targeting,  # type: ignore[arg-type]
+            attackers_allied=attackers_allied,
             aggression_overrides=aggression_overrides or {},
             time_cap_s=time_cap_s,
             arena=ArenaConfig(spawn_radius_m=spawn_radius_m),
         ),
+        sides=[defender_side, *attacker_sides],
+    )
+
+
+def build_ffa(
+    groups: list[tuple[str, int]] | dict[str, int],
+    *,
+    preset: str = "meme_canon",
+    spawn_radius_m: float = 300.0,
+    time_cap_s: float = 1800.0,
+) -> ScenarioConfig:
+    """Free-for-all: every species is its own side/faction on the spawn ring."""
+    items = list(groups.items()) if isinstance(groups, dict) else list(groups)
+    if len(items) < 2:
+        raise ValueError("FFA needs at least 2 groups")
+    slugs = [s for s, _ in items]
+    if len(set(slugs)) != len(slugs):
+        raise ValueError(f"duplicate species in FFA groups: {slugs}")
+    return ScenarioConfig(
+        format="ffa",
+        rules=RulesConfig(
+            preset=preset,  # type: ignore[arg-type]
+            attackers_allied=False,
+            time_cap_s=time_cap_s,
+            arena=ArenaConfig(spawn_radius_m=spawn_radius_m),
+        ),
         sides=[
-            SideConfig(
-                name="defenders",
-                role="defend",
-                include_you=True,
-                groups=[GroupConfig(species=s, count=MEME_COUNTS[s]) for s in defenders],
-            ),
-            SideConfig(
-                name="attackers",
-                role="attack",
-                groups=[GroupConfig(species=s, count=MEME_COUNTS[s]) for s in attackers],
-            ),
+            SideConfig(name=f"ffa:{slug}", role="attack", groups=[GroupConfig(species=slug, count=int(count))])
+            for slug, count in items
         ],
     )
 
@@ -114,6 +157,7 @@ def solve_meme(
     chunk_size: int | None = None,
     progress_callback=None,
     on_pair_complete=None,
+    attackers_allied: bool = True,
 ) -> list[dict]:
     """Run every defender pair with a shared seed base; return ranked rows.
 
@@ -123,7 +167,9 @@ def solve_meme(
     """
     pairs = all_defender_pairs()
     cfgs = [
-        build_meme_scenario(pair, preset=preset, targeting=targeting, aggression_overrides=aggression_overrides)
+        build_meme_scenario(
+            pair, preset=preset, targeting=targeting, aggression_overrides=aggression_overrides, attackers_allied=attackers_allied
+        )
         for pair in pairs
     ]
     rows: list[dict] = []

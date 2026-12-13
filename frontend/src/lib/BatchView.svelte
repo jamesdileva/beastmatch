@@ -19,6 +19,7 @@
   export let batchId: number;
   export let onBack: (() => void) | undefined = undefined;
   export let onOpenArena: ((replayId: number) => void) | undefined = undefined;
+  export let onOpenInfo: (() => void) | undefined = undefined;
 
   let batch: Batch | null = null;
   let runs: RunRow[] = [];
@@ -205,6 +206,9 @@
 
     <details style="margin-top:0.8rem">
       <summary>Assumptions &amp; reproducibility</summary>
+      {#if onOpenInfo}
+        <p><button style="padding:0.15rem 0.5rem" on:click={onOpenInfo}>ⓘ How to read this result (model caveats)</button></p>
+      {/if}
       <p class="muted">
         Conditional on this stat profile + model, not biological truth. Engine: {batch.engine_version} · preset:
         {scenario?.config?.rules?.preset ?? "—"} · targeting: {scenario?.config?.rules?.targeting ?? "—"} · config hash:

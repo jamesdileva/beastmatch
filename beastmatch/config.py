@@ -172,6 +172,17 @@ class ScenarioConfig(BaseModel):
         names = [s.name for s in self.sides]
         if len(names) != len(set(names)):
             raise ValueError(f"duplicate side names: {names}")
+        if self.format == "meme_pick2" and not self.rules.attackers_allied:
+            # Sides are factions in both engines. "Attackers fight each other"
+            # must be expressed by splitting attackers into per-species sides;
+            # a single multi-species attacker side would silently stay allied.
+            attack_species = {g.species for s in self.sides if s.role == "attack" for g in s.groups}
+            attack_side_count = sum(1 for s in self.sides if s.role == "attack")
+            if attack_side_count == 1 and len(attack_species) > 1:
+                raise ValueError(
+                    "attackers_allied=false requires splitting attackers into per-species sides "
+                    "(each attacker species its own side/faction)"
+                )
         return self
 
     def canonical_json(self) -> str:

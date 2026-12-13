@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from backend import services
 from backend.arena import ArenaSession
-from backend.db import BatchRow, CalibrationRunRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
+from backend.db import BatchRow, CalibrationRunRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, SweepRow, get_schema_version, init_database
 from backend.jobs import JobManager, create_scenario_row, resolved_species_map
 from backend.schemas import (
     BatchCreate,
@@ -35,6 +35,7 @@ from backend.schemas import (
     ReplayCreate,
     ScenarioCreate,
     SolverCreate,
+    SweepCreate,
     StatEdit,
 )
 from backend.seed import seed_database
@@ -64,7 +65,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     with session_factory() as session:
         seed_database(session)
         # Jobs interrupted by a server restart can never finish: mark them cancelled.
-        for row_model in (BatchRow, SolverJobRow, CalibrationRunRow):
+        for row_model in (BatchRow, SolverJobRow, CalibrationRunRow, SweepRow):
             session.execute(
                 update(row_model)
                 .where(row_model.status.in_(["queued", "running"]))
@@ -406,7 +407,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             n_runs=body.n_runs,
             base_seed=body.seed,
             params_json=json.dumps(
-                {"preset": body.preset, "targeting": body.targeting, "aggression_overrides": body.aggression_overrides}
+                {
+                    "preset": body.preset,
+                    "targeting": body.targeting,
+                    "aggression_overrides": body.aggression_overrides,
+                    "attackers_allied": body.attackers_allied,
+                }
             ),
         )
         session.add(job)
@@ -520,6 +526,69 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if row is None:
             raise HTTPException(status_code=404, detail=f"calibration run {run_id} not found")
         return _calibration_payload(row)
+
+    # -- sweeps (Sprint 8) -----------------------------------------------------------
+
+    def _sweep_payload(row: SweepRow) -> dict:
+        snap = job_manager.snapshot("sweep", row.id)
+        return {
+            "id": row.id,
+            "kind": row.kind,
+            "status": snap["status"] if snap else row.status,
+            "done": snap["done"] if snap else None,
+            "total": snap["total"] if snap else None,
+            "error": row.error,
+            "engine_version": row.engine_version,
+            "params": json.loads(row.params_json or "{}"),
+            "results": json.loads(row.results_json) if row.results_json else None,
+            "created_at": row.created_at,
+            "finished_at": row.finished_at,
+        }
+
+    @app.post("/api/sweeps", status_code=202)
+    def create_sweep(body: SweepCreate, session: Session = Depends(get_session)):
+        if body.kind not in ("aggression", "count", "tornado"):
+            raise HTTPException(status_code=400, detail=f"unknown sweep kind {body.kind!r}")
+        if body.kind == "aggression" and (not body.species or not body.values):
+            raise HTTPException(status_code=400, detail="aggression sweep needs species and values")
+        if body.kind == "count" and (not body.species or not body.counts):
+            raise HTTPException(status_code=400, detail="count sweep needs species and counts")
+        try:
+            profile = services.get_profile(session, body.profile_id) if body.profile_id is not None else services.default_profile(session)
+        except services.NotFoundError as exc:
+            raise _map_errors(exc) from exc
+        params = body.model_dump(mode="json")
+        params["config"] = body.config.canonical_json() and json.loads(body.config.canonical_json())
+        row = SweepRow(
+            kind=body.kind,
+            status="queued",
+            profile_id=profile.id,
+            engine_version=ENGINE_VERSION,
+            params_json=json.dumps(params),
+        )
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        if body.kind == "tornado":
+            total_units = 29
+        elif body.kind == "aggression":
+            total_units = len(body.values or [])
+        else:
+            total_units = len(body.counts or [])
+        job_manager.start_sweep(row.id, total_units)
+        return _sweep_payload(row)
+
+    @app.get("/api/sweeps")
+    def list_sweeps(session: Session = Depends(get_session)):
+        rows = session.scalars(select(SweepRow).order_by(SweepRow.id.desc()).limit(100)).all()
+        return [_sweep_payload(r) for r in rows]
+
+    @app.get("/api/sweeps/{sweep_id}")
+    def get_sweep(sweep_id: int, session: Session = Depends(get_session)):
+        row = session.get(SweepRow, sweep_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"sweep {sweep_id} not found")
+        return _sweep_payload(row)
 
     # -- replays + Live Arena WebSocket (Sprint 6) --------------------------------
 

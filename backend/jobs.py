@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from backend import services
-from backend.db import BatchRow, CalibrationRunRow, RunRow, ScenarioRow, SolverJobRow
+from backend.db import BatchRow, CalibrationRunRow, RunRow, ScenarioRow, SolverJobRow, SweepRow
 from beastmatch import ENGINE_VERSION
 from beastmatch.analysis import summarize_batch
 from beastmatch.config import ScenarioConfig
@@ -232,6 +232,7 @@ class JobManager:
                 preset=params.get("preset", "meme_canon"),
                 targeting=params.get("targeting", "nearest"),
                 aggression_overrides=params.get("aggression_overrides") or None,
+                attackers_allied=bool(params.get("attackers_allied", True)),
                 workers=auto_workers(),
                 progress_callback=progress,
                 on_pair_complete=persist_pair,
@@ -307,6 +308,72 @@ class JobManager:
             traceback.print_exc()
             try:
                 row = session.get(CalibrationRunRow, run_id)
+                if row is not None:
+                    row.status = "error"
+                    row.error = f"{type(exc).__name__}: {exc}"
+                    row.finished_at = _now()
+                    session.commit()
+            except Exception:
+                session.rollback()
+            state.status = "error"
+            state.error = f"{type(exc).__name__}: {exc}"
+        finally:
+            session.close()
+
+    # -- sweeps ---------------------------------------------------------------------
+
+    def start_sweep(self, sweep_id: int, total_units: int) -> JobState:
+        state = self._register("sweep", sweep_id, total_units)
+        thread = threading.Thread(target=self._run_sweep, args=(sweep_id, state), daemon=True)
+        thread.start()
+        return state
+
+    def _run_sweep(self, sweep_id: int, state: JobState) -> None:
+        from beastmatch.sweeps import aggression_sweep, count_sweep, tornado_sensitivity
+
+        session = self._factory()
+        try:
+            row = session.get(SweepRow, sweep_id)
+            params = json.loads(row.params_json or "{}")
+            cfg = ScenarioConfig.model_validate(params["config"])
+            species_map = resolved_species_map(session, row.profile_id)
+            row.status = "running"
+            session.commit()
+            state.status = "running"
+            workers = auto_workers()
+            kind = row.kind
+            if kind == "aggression":
+                points = aggression_sweep(
+                    cfg, species_map, params["species"], params["values"],
+                    n_runs=int(params.get("n_runs", 100)), base_seed=int(params.get("seed", 42)), workers=workers,
+                )
+                results: dict = {"kind": kind, "points": points}
+            elif kind == "count":
+                points = count_sweep(
+                    cfg, species_map, params["species"], params["counts"],
+                    n_runs=int(params.get("n_runs", 100)), base_seed=int(params.get("seed", 42)),
+                    side_name=params.get("side_name"), workers=workers,
+                )
+                results = {"kind": kind, "points": points}
+            elif kind == "tornado":
+                base_rate, rows = tornado_sensitivity(
+                    cfg, species_map, n_runs=int(params.get("n_runs", 50)),
+                    base_seed=int(params.get("seed", 42)), workers=workers,
+                )
+                results = {"kind": kind, "base_win_rate": base_rate, "rows": rows}
+            else:
+                raise ValueError(f"unknown sweep kind {kind!r}")
+            row = session.get(SweepRow, sweep_id)
+            row.results_json = json.dumps(results)
+            row.status = "done"
+            row.finished_at = _now()
+            session.commit()
+            state.status = "done"
+            state.done = state.total
+        except Exception as exc:
+            traceback.print_exc()
+            try:
+                row = session.get(SweepRow, sweep_id)
                 if row is not None:
                     row.status = "error"
                     row.error = f"{type(exc).__name__}: {exc}"

@@ -8,6 +8,7 @@ import type {
   ScenarioPayload,
   SolverPayload,
   SpeciesDef,
+  SweepPayload,
 } from "./types";
 
 async function getJSON<T>(path: string): Promise<T> {
@@ -72,6 +73,21 @@ export const startCalibration = (quick: boolean, fit: boolean) =>
 export const getCalibration = (id: number) => getJSON<CalibrationRun>(`/api/calibration/${id}`);
 export const getLatestCalibration = () => getJSON<CalibrationRun>("/api/calibration/latest");
 
+export interface SweepCreateBody {
+  kind: "aggression" | "count" | "tornado";
+  config: any;
+  profile_id?: number | null;
+  species?: string;
+  values?: number[];
+  counts?: number[];
+  side_name?: string;
+  n_runs: number;
+  seed: number;
+}
+export const startSweep = (body: SweepCreateBody) => sendJSON<SweepPayload>("POST", "/api/sweeps", body);
+export const getSweep = (id: number) => getJSON<SweepPayload>(`/api/sweeps/${id}`);
+export const listSweeps = () => getJSON<SweepPayload[]>("/api/sweeps");
+
 export const createReplay = (body: { scenario_id?: number; config?: any; profile_id?: number | null; seed?: number }) =>
   sendJSON<Replay>("POST", "/api/replays", body);
 export const getReplay = (id: number) => getJSON<Replay>(`/api/replays/${id}`);
@@ -83,6 +99,7 @@ export const createSolver = (body: {
   preset: string;
   targeting: string;
   aggression_overrides?: Record<string, number>;
+  attackers_allied?: boolean;
 }) => sendJSON<{ id: number; status: string }>("POST", "/api/solver/meme", body);
 export const getSolver = (id: number) => getJSON<SolverPayload>(`/api/solver/${id}`);
 
