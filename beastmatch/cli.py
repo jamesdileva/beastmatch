@@ -99,6 +99,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         base_seed=args.seed,
         n_runs=args.n,
         record_timelines=1,
+        include_casualty_bands=True,
         workers=workers,
         progress_callback=_stderr_progress("run") if workers > 1 else None,
     )

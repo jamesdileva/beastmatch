@@ -158,6 +158,7 @@ def solve_meme(
     progress_callback=None,
     on_pair_complete=None,
     attackers_allied: bool = True,
+    cancel_event=None,
 ) -> list[dict]:
     """Run every defender pair with a shared seed base; return ranked rows.
 
@@ -175,6 +176,11 @@ def solve_meme(
     rows: list[dict] = []
     if workers <= 1:
         for pair, cfg in zip(pairs, cfgs, strict=True):
+            if cancel_event is not None and cancel_event.is_set():
+                from beastmatch.runner import BatchCancelled
+
+                partial: list = []
+                raise BatchCancelled("solver cancelled", partial_results=partial)
             pair_results, summary = run_batch(cfg, species_map, base_seed=base_seed, n_runs=n_runs)
             rows.append(_solver_row(pair, cfg, summary))
             if on_pair_complete:
@@ -197,9 +203,17 @@ def solve_meme(
         completed = 0
         total = len(pairs) * n_runs
         executor = ProcessPoolExecutor(max_workers=workers)
+        cancelled = False
         try:
             futures = {executor.submit(run_chunk_worker, payload): (pi, ci) for pi, ci, payload in tasks}
             for future in as_completed(futures):
+                if cancel_event is not None and cancel_event.is_set():
+                    from beastmatch.runner import BatchCancelled
+
+                    cancelled = True
+                    for pending in futures:
+                        pending.cancel()
+                    raise BatchCancelled("solver cancelled")
                 key = futures[future]
                 chunk_results = future.result()
                 by_pair_chunk[key] = chunk_results
@@ -207,7 +221,7 @@ def solve_meme(
                 if progress_callback:
                     progress_callback(completed, total)
         finally:
-            executor.shutdown(wait=True)
+            executor.shutdown(wait=not cancelled, cancel_futures=cancelled)
         for pair_idx, (pair, cfg) in enumerate(zip(pairs, cfgs, strict=True)):
             pair_results: list = []
             for chunk_idx in range(len(chunk_indices(n_runs, size))):

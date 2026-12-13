@@ -61,8 +61,10 @@ sweep UI/API, Builder, FFA + allied toggle, caveats Info Panel) →
 Sprint 9 Polish & Release (done — **v1.0.0 tagged**). Post-v1: calibration
 levers done (`tier-a-0.3.0`, 13/15 PASS); R2 research done (remaining
 species sourced; wolf-damage conversion is the top R2b question); roster
-expansion done (tiger/elephant/hippo/python/ants, suite 19 cases).
-Clean-VM test is deferred to the user. See roadmap
+expansion done (tiger/elephant/hippo/python/ants, suite 19 cases);
+arena interpolation + solver cancellation + casualty bands done.
+Post-v1 backlog as scoped is complete — next is future features (TBD)
+and bug fixes from usage. Clean-VM test is deferred to the user. See roadmap
 Status for detail. Repo:
 https://github.com/jamesdileva/beastmatch
 

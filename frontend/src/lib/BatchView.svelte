@@ -30,7 +30,9 @@
   let error = "";
   let liveDone = 0;
   let chartEl: HTMLDivElement;
+  let bandsChartEl: HTMLDivElement;
   let chart: any = null;
+  let bandsChart: any = null;
   let unsubscribe: (() => void) | null = null;
   let calibRow: CalibrationRow | null = null;
 
@@ -68,6 +70,7 @@
         if (batch.runs_count > 0) {
           runs = await listRuns(batchId, Math.min(batch.runs_count, 10000));
           renderHistogram();
+          renderBands();
         }
       } else {
         unsubscribe?.();
@@ -109,6 +112,52 @@
       yAxis: { type: "value", name: "runs", axisLabel: { color: chartMuted() }, splitLine: { lineStyle: { color: chartGrid() } } },
       series: [{ type: "bar", data: counts, itemStyle: { color: "#e8b34b" } }],
     });
+  }
+
+  function renderBands() {
+    const bands = batch?.summary?.casualty_bands;
+    if (!bands?.length || !bandsChartEl) return;
+    bandsChart ??= echarts.init(bandsChartEl);
+    const sideOf = (label: string) =>
+      label.includes(":") ? label.split(":").slice(0, -1).join(":") || label : label;
+    const sides = [...new Set(Object.keys(bands[0].mean_counts).map(sideOf))];
+    const colors = ["#e8b34b", "#4f9dde", "#58c472", "#e05d5d", "#b48ede"];
+    bandsChart.setOption({
+      backgroundColor: "transparent",
+      textStyle: { color: chartInk() },
+      tooltip: { trigger: "axis" },
+      legend: { textStyle: { color: chartMuted() } },
+      grid: { left: 54, right: 18, top: 34, bottom: 44 },
+      xAxis: { type: "category", name: "t (s)", data: bands.map((b) => b.t), axisLabel: { color: chartMuted() } },
+      yAxis: { type: "value", name: "alive (mean)", axisLabel: { color: chartMuted() }, splitLine: { lineStyle: { color: chartGrid() } } },
+      series: sides.map((side, i) => ({
+        name: side,
+        type: "line",
+        smooth: true,
+        symbol: "none",
+        data: bands.map((b) =>
+          Math.round(
+            Object.entries(b.mean_counts)
+              .filter(([label]) => sideOf(label) === side)
+              .reduce((acc, [, v]) => acc + v, 0),
+          ),
+        ),
+        itemStyle: { color: colors[i % colors.length] },
+        lineStyle: { color: colors[i % colors.length], width: 2 },
+      })),
+    });
+  }
+
+  function downloadBandsPng() {
+    if (!bandsChart || !batch) return;
+    const a = document.createElement("a");
+    a.href = bandsChart.getDataURL({
+      type: "png",
+      pixelRatio: 2,
+      backgroundColor: document.documentElement.dataset.theme === "light" ? "#ffffff" : "#12141a",
+    });
+    a.download = `batch-${batch.id}-casualty-bands.png`;
+    a.click();
   }
 
   async function doCancel() {
@@ -256,6 +305,11 @@
         </p>
       {/if}
       <div bind:this={chartEl} style="width:100%;height:280px;margin-top:1rem" />
+      {#if batch.summary.casualty_bands?.length}
+        <h3 style="margin-bottom:0.2rem">Casualty bands — mean alive by side over time</h3>
+        <div bind:this={bandsChartEl} style="width:100%;height:260px" />
+        <button disabled={!bandsChart} on:click={downloadBandsPng}>⬇ Bands PNG</button>
+      {/if}
     {:else if batch.status === "done" || batch.status === "cancelled"}
       <p class="muted">No persisted runs (batch was cancelled before any chunk completed, or errored).</p>
     {/if}

@@ -104,6 +104,30 @@ def test_expansion_species_run(species_map):
     assert summary2.n_runs == 3
 
 
+def test_solver_cancel_event(species_map):
+    import threading
+
+    from beastmatch.runner import BatchCancelled
+    from beastmatch.solver import solve_meme
+
+    event = threading.Event()
+    event.set()
+    with pytest.raises(BatchCancelled):
+        solve_meme(species_map, n_runs=3, base_seed=1, workers=1, cancel_event=event)
+
+
+def test_casualty_bands_shape(species_map):
+    from beastmatch.solver import build_meme_scenario
+
+    cfg = build_meme_scenario(("lion", "gorilla"))
+    _r, summary = run_batch(cfg, species_map, base_seed=42, n_runs=5, record_timelines=5, include_casualty_bands=True)
+    bands = summary.casualty_bands
+    assert bands
+    assert bands[0]["total_alive"] == 10096.0  # all agents alive at t=0
+    assert bands[0]["mean_counts"]["defenders:lion"] == 4.0
+    assert bands[-1]["t"] >= bands[0]["t"]
+
+
 def test_ant_swarm_tier_a_only(species_map):
     # Army ants: Tier A cohort handles 100k attackers; spawn radius small so they arrive.
     from beastmatch.solver import build_1v1 as _b1

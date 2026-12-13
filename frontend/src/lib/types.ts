@@ -32,6 +32,7 @@ export interface BatchSummary {
   you_survival_mean_s: number | null;
   you_survival_median_s: number | null;
   duration_mean_s: number;
+  casualty_bands?: Array<{ t: number; mean_counts: Record<string, number>; total_alive: number }>;
 }
 
 export interface Batch {

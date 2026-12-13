@@ -56,7 +56,7 @@ def test_ws_meta_frame_pause_and_seek(app_client):
         frame = ws.receive_bytes()
         tick, t, n = struct.unpack_from("<IfI", frame)
         assert n == 19
-        assert len(frame) == struct.calcsize("<IfI") + n * 11
+        assert len(frame) == struct.calcsize("<IfI") + n * 15  # v2: + u32 agent ids
 
         stats = ws.receive_json()
         assert stats["type"] == "stats"

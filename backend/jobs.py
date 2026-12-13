@@ -81,7 +81,7 @@ def _save_results_to_batch(session: Session, batch: BatchRow, results: list, sta
                 stats_json=_run_stats_json(result),
             )
         )
-    batch.summary_json = json.dumps(summarize_batch(results).to_dict()) if results else None
+    batch.summary_json = json.dumps(summarize_batch(results, include_casualty_bands=True).to_dict()) if results else None
     batch.status = status
     batch.error = error
     batch.finished_at = _now()
@@ -146,6 +146,7 @@ class JobManager:
                 base_seed=batch.base_seed,
                 n_runs=batch.n_runs,
                 workers=workers or auto_workers(),
+                record_timelines=min(batch.n_runs, 20),
                 progress_callback=progress,
                 cancel_event=state.cancel_event,
             )
@@ -238,6 +239,7 @@ class JobManager:
                 workers=auto_workers(),
                 progress_callback=progress,
                 on_pair_complete=persist_pair,
+                cancel_event=state.cancel_event,
             )
             session.refresh(job)
             job.status = "done"
@@ -245,8 +247,21 @@ class JobManager:
             session.commit()
             state.status = "done"
             state.done = state.total
+        except BatchCancelled as exc:
+            try:
+                job = session.get(SolverJobRow, solver_id)
+                if job is not None:
+                    job.status = "cancelled"
+                    job.error = str(exc)
+                    job.finished_at = _now()
+                    session.commit()
+            except Exception:
+                session.rollback()
+                logger.exception("failed to persist solver cancellation")
+            state.status = "cancelled"
+            state.error = str(exc)
         except Exception as exc:
-            logger.exception("background job failed")
+            logger.exception("solver job failed")
             try:
                 job = session.get(SolverJobRow, solver_id)
                 if job is not None:

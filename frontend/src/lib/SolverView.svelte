@@ -6,6 +6,7 @@
   import { chartInk, chartMuted } from "./theme";
   import { getRunDefaults } from "./settings";
   import {
+    cancelSolver,
     createBatch,
     createReplay,
     createScenario,
@@ -41,6 +42,7 @@
   let solverProgress: { done: number; total: number } | null = null;
   let openBatchId: number | null = null;
   let rankings: SolverRanking[] | null = null;
+  let solverId: number | null = null;
   let heatEl: HTMLDivElement;
   let heatChart: any = null;
   let unsubscribers: Array<() => void> = [];
@@ -118,6 +120,7 @@
         aggression_overrides: ratOverrideOn ? { rat: ratAggression } : {},
         attackers_allied: attackersAllied,
       });
+      solverId = job.id;
       unsubscribers.push(
         subscribeJob(
           "solver",
@@ -133,6 +136,15 @@
     } catch (e) {
       error = String(e);
       busy = false;
+    }
+  }
+
+  async function doCancelSolver() {
+    if (solverId === null) return;
+    try {
+      await cancelSolver(solverId);
+    } catch (e) {
+      error = String(e);
     }
   }
 
@@ -281,6 +293,9 @@
   {#if solverProgress}
     <p class="muted">Solver: {solverProgress.done}/{solverProgress.total} runs</p>
     <progress value={solverProgress.done} max={solverProgress.total} />
+    {#if busy && solverId !== null}
+      <button class="danger" on:click={doCancelSolver} style="margin-top:0.4rem">Cancel solver</button>
+    {/if}
   {/if}
   {#if error}<p class="error">{error}</p>{/if}
   <p class="muted" style="margin-top:0.6rem">

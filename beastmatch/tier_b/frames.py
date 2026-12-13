@@ -1,9 +1,11 @@
 """Binary frame encoder for the live arena (implementation.md §6).
 
-Wire format: u32 tick | f32 t | u32 n | f32 x[n] | f32 y[n] | u8 species[n]
-             | u8 flags[n] | u8 hp_pct[n]
+Wire format v2: u32 tick | f32 t | u32 n | f32 x[n] | f32 y[n] | u8 species[n]
+             | u8 flags[n] | u8 hp_pct[n] | u32 agent_id[n]
 flags: bit0 alive, bit1 can_fly (species), bit2 currently low/diving or
-grounded-targetable for fliers. Dead agents are omitted.
+grounded-targetable for fliers. Dead agents are omitted; agent_id is the
+stable spawn-order index, letting clients interpolate by identity across
+frames even as deaths shift array positions.
 """
 
 from __future__ import annotations
@@ -39,5 +41,6 @@ def encode_frame(world: World, tick: int, t: float, *, is_low=None) -> bytes:
             world.species_idx[idx].astype(np.uint8).tobytes(),
             flags.tobytes(),
             hp_pct.tobytes(),
+            idx.astype(np.uint32).tobytes(),
         ]
     )

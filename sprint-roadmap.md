@@ -73,8 +73,11 @@ user** (fresh-PC check; isolated-copy smoke already PASS);
 hippo, python, army ants — research-first, calibration suite 19 cases,
 all 4 new cases PASS; ants Tier-A-only at scale). Orcas/sharks still
 deferred pending water terrain;
-(5) arena frame interpolation (needs agent IDs in wire format), solver-job
-cancellation, casualty bands.
+(5) arena frame interpolation (agent IDs in wire format v2 + buffered
+ID-keyed playback), solver-job cancellation, casualty bands — **DONE
+post-v1**. Post-v1 backlog as scoped is complete; remaining work is
+future features (TBD) and bug fixes from usage. Clean-VM test remains
+deferred to the user with a fresh PC.
 Repo: https://github.com/jamesdileva/beastmatch — per-sprint workflow in
 `AGENTS.md` (plan/scope → implement → verify → document → commit + push).
 

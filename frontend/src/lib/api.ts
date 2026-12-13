@@ -105,6 +105,7 @@ export const createSolver = (body: {
   attackers_allied?: boolean;
 }) => sendJSON<{ id: number; status: string }>("POST", "/api/solver/meme", body);
 export const getSolver = (id: number) => getJSON<SolverPayload>(`/api/solver/${id}`);
+export const cancelSolver = (id: number) => sendJSON<any>("POST", `/api/solver/${id}/cancel`);
 
 /** Subscribe to SSE job events. Returns an unsubscribe function. */
 export function subscribeJob(

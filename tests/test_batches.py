@@ -95,3 +95,13 @@ def test_solver_lifecycle_small(client):
     assert rankings[0]["batch_id"] is not None
     batch = client.get(f"/api/batches/{rankings[0]['batch_id']}").json()
     assert batch["summary"]["n_runs"] == 3
+
+
+def test_solver_cancel_endpoint(client):
+    started = client.post("/api/solver/meme", json={"n_runs": 2000, "seed": 1, "preset": "meme_canon"})
+    assert started.status_code == 202
+    solver_id = started.json()["id"]
+    cancelled = client.post(f"/api/solver/{solver_id}/cancel")
+    assert cancelled.status_code == 200
+    done = _wait_for(lambda: client.get(f"/api/solver/{solver_id}").json(), timeout=120)
+    assert done["status"] == "cancelled", done

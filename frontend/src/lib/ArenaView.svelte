@@ -53,11 +53,21 @@
   let maxSeenT = 0;
   let endedDuration: number | null = null;
 
-  // frame interpolation buffers
-  let prevFrame: ArenaFrame | null = null;
-  let currFrame: ArenaFrame | null = null;
-  let currAt = 0;
+  // buffered interpolation playback: queue of frames keyed by stable agent
+  // IDs (wire v2); playbackT is the sim-time currently being displayed and
+  // lags the newest frame by ~1-2 frames so motion blends smoothly.
+  let frameQueue: ArenaFrame[] = [];
+  let playbackT: number | null = null;
+  let lastNow = 0;
   let expectSeekReset = false;
+  let cachedPrevFrame: ArenaFrame | null = null;
+  let prevIdMap: Map<number, number> | null = null;
+  let interpX = new Float32Array(0);
+  let interpY = new Float32Array(0);
+
+  function lastFrame(): ArenaFrame | null {
+    return frameQueue.length ? frameQueue[frameQueue.length - 1] : null;
+  }
 
   // camera: centre in metres + pixels per metre
   let camX = 0;
@@ -87,32 +97,78 @@
 
   function onFrameBuffer(frame: ArenaFrame) {
     if (expectSeekReset) {
-      prevFrame = frame;
+      frameQueue = [];
+      playbackT = null;
+      cachedPrevFrame = null;
+      prevIdMap = null;
       expectSeekReset = false;
-    } else {
-      prevFrame = currFrame;
     }
-    currFrame = frame;
-    currAt = performance.now();
+    frameQueue.push(frame);
+    if (playbackT === null) playbackT = frame.t;
     if (frame.t > maxSeenT) maxSeenT = frame.t;
+    while (frameQueue.length > 24) frameQueue.shift();
   }
 
-  // Frames omit dead agents, so indices shift whenever someone dies and
-  // cross-frame blending would pair unrelated agents. v1 renders the
-  // latest frame directly (server sends at ~20 fps); buffered interpolation
-  // needs stable agent IDs in the wire format (future frame-format revision).
-  function interpolatedPositions(): { xs: Float32Array; ys: Float32Array; frame: ArenaFrame } | null {
-    if (!currFrame) return null;
-    return { xs: currFrame.x, ys: currFrame.y, frame: currFrame };
+  function renderState(now: number): { xs: Float32Array; ys: Float32Array; frame: ArenaFrame } | null {
+    if (!frameQueue.length) return null;
+    if (playbackT === null) playbackT = frameQueue[0].t;
+    if (playing && lastNow > 0) playbackT += ((now - lastNow) / 1000) * speed;
+    lastNow = now;
+    // prune frames fully behind the playback bracket (keep one prev)
+    while (frameQueue.length > 2 && frameQueue[1].t < playbackT) frameQueue.shift();
+
+    let prev: ArenaFrame | null = null;
+    let curr = frameQueue[frameQueue.length - 1];
+    let alpha = 1;
+    if (playbackT < frameQueue[0].t) {
+      curr = frameQueue[0];
+      alpha = 0;
+    } else {
+      let idx = frameQueue.length - 1;
+      while (idx > 0 && frameQueue[idx].t > playbackT) idx--;
+      if (idx < frameQueue.length - 1) {
+        prev = frameQueue[idx];
+        curr = frameQueue[idx + 1];
+        const span = curr.t - prev.t;
+        alpha = span > 0 ? Math.min(1, Math.max(0, (playbackT - prev.t) / span)) : 1;
+      } else {
+        prev = frameQueue[idx - 1] ?? null;
+        curr = frameQueue[idx];
+        alpha = 1;
+      }
+    }
+
+    if (prev && cachedPrevFrame !== prev) {
+      prevIdMap = new Map();
+      for (let i = 0; i < prev.n; i++) prevIdMap.set(prev.ids[i], i);
+      cachedPrevFrame = prev;
+    }
+    if (!prev) prevIdMap = null;
+
+    if (interpX.length < curr.n) {
+      interpX = new Float32Array(curr.n);
+      interpY = new Float32Array(curr.n);
+    }
+    for (let i = 0; i < curr.n; i++) {
+      const pi = prev && prevIdMap ? prevIdMap.get(curr.ids[i]) : undefined;
+      if (pi === undefined || !prev || alpha >= 1) {
+        interpX[i] = curr.x[i];
+        interpY[i] = curr.y[i];
+      } else {
+        interpX[i] = prev.x[pi] + (curr.x[i] - prev.x[pi]) * alpha;
+        interpY[i] = prev.y[pi] + (curr.y[i] - prev.y[pi]) * alpha;
+      }
+    }
+    return { xs: interpX, ys: interpY, frame: curr };
   }
 
-  function youPosition(): { x: number; y: number } | null {
-    if (!currFrame || humanSpeciesIdx < 0) return null;
-    const interp = interpolatedPositions();
-    const xs = interp?.xs ?? currFrame.x;
-    const ys = interp?.ys ?? currFrame.y;
-    for (let i = 0; i < currFrame.n; i++) {
-      if (currFrame.species[i] === humanSpeciesIdx) return { x: xs[i], y: ys[i] };
+  function youPosition(
+    interp: { xs: Float32Array; ys: Float32Array; frame: ArenaFrame } | null,
+  ): { x: number; y: number } | null {
+    if (!interp || humanSpeciesIdx < 0) return null;
+    const { xs, ys, frame } = interp;
+    for (let i = 0; i < frame.n; i++) {
+      if (frame.species[i] === humanSpeciesIdx) return { x: xs[i], y: ys[i] };
     }
     return null;
   }
@@ -133,19 +189,18 @@
     ctx.fillStyle = "#0d0f14";
     ctx.fillRect(0, 0, cssW, cssH);
 
-    if (followYou) {
-      const you = youPosition();
-      if (you) {
-        camX = you.x;
-        camY = you.y;
-      }
-    }
-
-    const interp = interpolatedPositions();
+    const interp = renderState(performance.now());
     if (!interp) {
       ctx.fillStyle = "#9aa3b2";
       ctx.fillText("waiting for first frame…", 16, 24);
       return;
+    }
+    if (followYou) {
+      const you = youPosition(interp);
+      if (you) {
+        camX = you.x;
+        camY = you.y;
+      }
     }
     const { xs, ys, frame } = interp;
     const toScreenX = (wx: number) => (wx - camX) * zoom + cssW / 2;
@@ -185,7 +240,7 @@
       ctx.fillRect(sx - 0.75, sy - 0.75, 1.5, 1.5);
     }
     // you marker (used for follow-you debugging/visibility)
-    const you = youPosition();
+    const you = youPosition(interp);
     if (you) {
       ctx.strokeStyle = "#ff5d8f";
       ctx.lineWidth = 1.5;
@@ -355,7 +410,7 @@
     </label>
     <button on:click={fitCamera}>Fit arena</button>
     <span class="muted">
-      t = {(stats?.t ?? currFrame?.t ?? 0).toFixed(1)}s · alive {stats?.alive_total ?? currFrame?.n ?? "—"}
+      t = {(stats?.t ?? lastFrame()?.t ?? 0).toFixed(1)}s · alive {stats?.alive_total ?? lastFrame()?.n ?? "—"}
     </span>
   </div>
 

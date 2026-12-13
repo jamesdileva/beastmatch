@@ -190,6 +190,16 @@ small spawn radii). Orcas/sharks remain deferred pending water
 terrain. The clean-VM install test is deferred to the user (fresh-PC
 check); isolated-copy smoke already passes.
 
+**Post-v1 backlog item 5 (done):** arena frame format v2 carries stable
+u32 agent IDs and the SPA now plays back through a buffered,
+ID-keyed interpolation queue (smooth motion across death-induced index
+shifts, correct under pause/speed/seek); solver jobs are cancellable
+(engine `cancel_event` → job manager → `POST /api/solver/{id}/cancel` →
+UI button); batch summaries carry **casualty bands** (mean alive by side
+over time from recorded timelines, charted in batch results with PNG
+export). That completes the post-v1 backlog as scoped — remaining work
+is future features (TBD) and bug fixes from real usage.
+
 **Sprint 8 Sweeps/Formats/Caveats (done):** the attackers-allied toggle now
 works (builder splits attackers into per-species factions; configs that
 claim unallied attackers in one side are rejected), FFA format reports

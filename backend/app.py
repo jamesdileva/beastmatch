@@ -488,6 +488,15 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             result["rankings"] = rankings
         return result
 
+    @app.post("/api/solver/{solver_id}/cancel")
+    def cancel_solver(solver_id: int, session: Session = Depends(get_session)):
+        job = session.get(SolverJobRow, solver_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail=f"solver job {solver_id} not found")
+        if job_manager.cancel("solver", solver_id):
+            return {"id": solver_id, "status": "cancelling"}
+        raise HTTPException(status_code=409, detail=f"solver job {solver_id} is not running (status={job.status})")
+
     @app.get("/api/solver/{solver_id}/events")
     async def solver_events(solver_id: int, request: Request, session: Session = Depends(get_session)):
         if session.get(SolverJobRow, solver_id) is None:

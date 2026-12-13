@@ -45,8 +45,10 @@ def test_frame_encoder_format(species_map):
     assert len(frames) == 5
     tick, t, n = HEADER.unpack_from(frames[0])
     assert tick == 1 and n == 19
-    expected = HEADER.size + n * (4 + 4 + 1 + 1 + 1)
+    expected = HEADER.size + n * (4 + 4 + 1 + 1 + 1 + 4)  # v2: + u32 agent ids
     assert len(frames[0]) == expected
+    ids = np.frombuffer(frames[0], dtype="<u4", offset=HEADER.size + n * 11)
+    assert len(ids) == n and len(set(ids.tolist())) == n  # stable unique agent ids
 
 
 def test_hawk_dive_low_phase(species_map):
