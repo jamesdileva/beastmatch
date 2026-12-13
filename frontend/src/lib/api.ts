@@ -1,5 +1,6 @@
 import type {
   Batch,
+  CalibrationRun,
   JobSnapshot,
   Profile,
   Replay,
@@ -65,6 +66,11 @@ export const listRuns = (id: number, limit = 5000) =>
 export const cancelBatch = (id: number) => sendJSON<any>("POST", `/api/batches/${id}/cancel`);
 export const deleteBatch = (id: number) => sendJSON<any>("DELETE", `/api/batches/${id}`);
 export const batchExportURL = (id: number, format: "json" | "csv") => `/api/batches/${id}/export?format=${format}`;
+
+export const startCalibration = (quick: boolean, fit: boolean) =>
+  sendJSON<CalibrationRun>("POST", "/api/calibration/run", { quick, fit });
+export const getCalibration = (id: number) => getJSON<CalibrationRun>(`/api/calibration/${id}`);
+export const getLatestCalibration = () => getJSON<CalibrationRun>("/api/calibration/latest");
 
 export const createReplay = (body: { scenario_id?: number; config?: any; profile_id?: number | null; seed?: number }) =>
   sendJSON<Replay>("POST", "/api/replays", body);

@@ -95,6 +95,44 @@ export interface SolverPayload {
   rankings: SolverRanking[] | null;
 }
 
+export interface CalibrationRow {
+  case: string;
+  notes: string;
+  config_hash: string;
+  win_rate_a: number;
+  win_rate_b: number;
+  delta_pp: number;
+  abs_delta_pp: number;
+  verdict: string;
+  duration_a_s: number;
+  duration_b_s: number;
+  survivor_frac_a: number;
+  survivor_frac_b: number;
+}
+
+export interface CalibrationResults {
+  engine_version: string;
+  rows: CalibrationRow[];
+  fit: {
+    candidates: Array<{ params: Record<string, unknown>; mean_abs_delta_pp: number; max_abs_delta_pp: number }>;
+    best_params: Record<string, unknown>;
+  } | null;
+  summary: { cases: number; pass_count: number; mean_abs_delta_pp: number; max_abs_delta_pp: number };
+}
+
+export interface CalibrationRun {
+  id: number;
+  status: string;
+  done: number | null;
+  total: number | null;
+  error: string | null;
+  engine_version: string;
+  params: Record<string, unknown>;
+  results: CalibrationResults | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
 export interface Replay {
   id: number;
   scenario_id: number | null;

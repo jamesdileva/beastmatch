@@ -44,7 +44,7 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 | 4 | **Done (Milestone 1)** | Svelte+TS SPA served by FastAPI: Solver pick-2/run-all-36 + heatmap, batch results w/ assumptions drawer, Species Library edit/clone, batch history. Packaged build includes UI (frozen exe smoke incl. parallel batch PASS) |
 | 5 | **Done (headless)** | Tier B spatial engine (`beastmatch/tier_b/`): SoA world, grid index + staggered targeting, slots/shared-rules attacks, hawk dive, hunter ranged, morale, binary frames. Perf spike PASS: ~10.5 ms/step @10,096 agents (budget 30) — grid chosen, no KD-tree/Numba (`spike-results.md`). Determinism + invariants tested |
 | 6 | **Done (Milestone 2)** | Live Arena: replay persistence (schema v3), WS streaming of steppable Tier B sessions w/ keyframe seek, Canvas renderer (LOD/camera/follow-you/minimap/HUD/ticker), watch buttons from results, engine-mismatch warning. Render spike PASS: 20k dots 59.6 fps/2.05 ms draw — Canvas 2D, no PixiJS. Frozen-exe WS smoke PASS |
-| 7 | 0% | Calibration harness not started (Tier A fit knobs only) |
+| 7 | **Done (trust milestone, with exceptions)** | 15-case A↔B suite + harness + fit search (`beastmatch/calibration.py`, `calibrate` CLI/`make calibrate`), persisted runs (schema v4), Calibration report page + drift badges. Result: 10/15 PASS ±5pp, mean \|Δ\| 23.1pp; fit candidates rejected (22.4 vs 23.7pp baseline — defaults kept, no engine bump); 4 structural divergences documented in `docs/calibration.md` |
 | 8 | ~25% + Step 1 | **Step 1 pulled Sprint 8's sweeps/sensitivity forward**: tornado says rat throughput + human HP drive outcomes (see README). Break-even queries work via CLI. `attackers_allied` still inert; FFA reporting owed |
 | 9 | ~20% | README/JSON export exist; no logging/settings/clean-machine test |
 
@@ -55,8 +55,10 @@ packaging spike same-machine PASS — see `spike-results.md`) →
 Sprint 4 frontend + Sprint 3 API completion (done — **Milestone 1 reached**) →
 Sprint 5 Tier B headless engine (done; perf spike PASS) →
 Sprint 6 Live Arena (done — **Milestone 2 reached**) →
-**Sprint 7 Calibration A↔B** (suite of ~15 scenarios, fit Tier A params,
-drift badge — the trust milestone).
+Sprint 7 Calibration A↔B (done — **trust milestone**, 10/15 PASS with
+documented structural exceptions; see `docs/calibration.md`) →
+**Sprint 8 Sweeps/Sensitivity/Formats** (hostility toggle, FFA reporting,
+sweep UI; calibration levers: screening factor, aerial model).
 Repo: https://github.com/jamesdileva/beastmatch — per-sprint workflow in
 `AGENTS.md` (plan/scope → implement → verify → document → commit + push).
 

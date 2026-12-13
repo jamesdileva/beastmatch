@@ -55,7 +55,9 @@ Sprint 4 frontend (done: Svelte SPA in `frontend/`, scenarios/batches/
 SSE/persistence API, packaged build includes UI) → Sprint 5 Tier B
 (done headless: `beastmatch/tier_b/`, perf spike PASS ~10.5 ms/step @10k) →
 Sprint 6 Live Arena (done: WS streaming + Canvas SPA, render spike PASS) →
-**Sprint 7 Calibration A↔B**. See roadmap Status for detail. Repo:
+Sprint 7 Calibration A↔B (done: 10/15 PASS ±5pp, fit rejected, residual
+divergences in `docs/calibration.md`) → **Sprint 8 Sweeps/Formats**.
+See roadmap Status for detail. Repo:
 https://github.com/jamesdileva/beastmatch
 
 ## Commands

@@ -23,10 +23,11 @@ from sqlalchemy.orm import Session
 
 from backend import services
 from backend.arena import ArenaSession
-from backend.db import BatchRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
+from backend.db import BatchRow, CalibrationRunRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, get_schema_version, init_database
 from backend.jobs import JobManager, create_scenario_row, resolved_species_map
 from backend.schemas import (
     BatchCreate,
+    CalibrationCreate,
     ProfileClone,
     ProfileCreate,
     ProfileImport,
@@ -63,7 +64,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     with session_factory() as session:
         seed_database(session)
         # Jobs interrupted by a server restart can never finish: mark them cancelled.
-        for row_model in (BatchRow, SolverJobRow):
+        for row_model in (BatchRow, SolverJobRow, CalibrationRunRow):
             session.execute(
                 update(row_model)
                 .where(row_model.status.in_(["queued", "running"]))
@@ -461,6 +462,64 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if session.get(SolverJobRow, solver_id) is None:
             raise HTTPException(status_code=404, detail=f"solver job {solver_id} not found")
         return StreamingResponse(_event_stream("solver", solver_id, request), media_type="text/event-stream")
+
+    # -- calibration (Sprint 7) -----------------------------------------------------
+
+    def _calibration_payload(row: CalibrationRunRow) -> dict:
+        snap = job_manager.snapshot("calibration", row.id)
+        return {
+            "id": row.id,
+            "status": snap["status"] if snap else row.status,
+            "done": snap["done"] if snap else None,
+            "total": snap["total"] if snap else None,
+            "error": row.error,
+            "engine_version": row.engine_version,
+            "params": json.loads(row.params_json or "{}"),
+            "results": json.loads(row.results_json) if row.results_json else None,
+            "created_at": row.created_at,
+            "finished_at": row.finished_at,
+        }
+
+    @app.post("/api/calibration/run", status_code=202)
+    def start_calibration(body: CalibrationCreate, session: Session = Depends(get_session)):
+        from beastmatch.calibration import FIT_CANDIDATES, calibration_suite
+
+        cases = calibration_suite()
+        if body.quick:
+            cases = [c for c in cases if not c.name.startswith("meme_")]
+        params = {
+            "quick": body.quick,
+            "fit": body.fit,
+            "n_a": 50 if body.quick else 100,
+            "n_b": 10 if body.quick else 20,
+            "seed": 42,
+        }
+        row = CalibrationRunRow(
+            status="queued",
+            profile_id=services.default_profile(session).id,
+            engine_version=ENGINE_VERSION,
+            params_json=json.dumps(params),
+        )
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        total_units = len(cases) * (1 + (len(FIT_CANDIDATES) if body.fit else 0))
+        job_manager.start_calibration(row.id, total_units)
+        return _calibration_payload(row)
+
+    @app.get("/api/calibration/latest")
+    def latest_calibration(session: Session = Depends(get_session)):
+        row = session.scalars(select(CalibrationRunRow).order_by(CalibrationRunRow.id.desc())).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail="no calibration runs yet")
+        return _calibration_payload(row)
+
+    @app.get("/api/calibration/{run_id}")
+    def get_calibration(run_id: int, session: Session = Depends(get_session)):
+        row = session.get(CalibrationRunRow, run_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"calibration run {run_id} not found")
+        return _calibration_payload(row)
 
     # -- replays + Live Arena WebSocket (Sprint 6) --------------------------------
 

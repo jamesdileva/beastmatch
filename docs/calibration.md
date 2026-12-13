@@ -1,0 +1,91 @@
+# Calibration A↔B — Findings (Sprint 7, 2026-12-12)
+
+Suite: 15 cases (`beastmatch/calibration.py`), seed 42, Tier A n=100/case,
+Tier B n=20/case, default profile/stats, Meme Canon preset.
+Re-run: `python -m beastmatch calibrate [--quick] [--fit] --out calibration-results.json`
+(also available in the UI under the Calibration tab).
+
+## Headline
+
+**10/15 PASS** (|Δwin| ≤ 5pp), mean |Δ| **23.1pp**, max |Δ| 95pp.
+The acceptance target (±5pp everywhere) is **not** met; the failures are
+structural (below), not parameter-tuning problems. Raw data:
+`calibration-results.json`.
+
+| Case | A win% | B win% | Δpp | Dur A→B |
+|------|-------:|-------:|----:|--------:|
+| lion×4 vs wolf×15 | 5 | 100 | −95 | 56s→42s |
+| lion×1 vs rat×500 | 0 | 0 | 0 | 152s→145s |
+| gorilla×5 vs wolf×15 | 92 | 100 | −8 | 81s→40s |
+| bear×3 vs lion×4 | 3 | 0 | +3 | 68s→**221s** |
+| bull×7 vs wolf×15 | 100 | 100 | 0 | 52s→47s |
+| gator×10 vs bull×7 | 100 | 100 | 0 | 84s→50s |
+| lion×4 vs hawk×50 | 100 | 10 | +90 | 96s→215s |
+| rat×500 vs hawk×50 | 100 | 100 | 0 | 34s→**311s** |
+| hunter×1 vs lion×4 | 0 | 0 | 0 | 20s→19s |
+| hunter×1 vs wolf×15 | 0 | 0 | 0 | 21s→20s |
+| gorilla×5 vs rat×1000 | 0 | 0 | 0 | 323s→373s |
+| bear×3 vs rat×1000 | 0 | 0 | 0 | 218s→199s |
+| meme hawk+rat | 57 | 0 | +57 | 190s→68s |
+| meme bull+rat | 93 | 0 | +93 | 132s→30s |
+| meme lion+gorilla | 0 | 0 | 0 | 27s→22s |
+
+## Fit search — tried, rejected
+
+Candidates at n=50/case scored against the same Tier B results:
+
+| Params | Mean \|Δ\| | Max \|Δ\| |
+|--------|-----------:|----------:|
+| baseline `{}` | 23.7pp | 98pp |
+| `arrival_spread=0.2` | 24.7pp | 98pp |
+| `engagement_efficiency=0.7` | 22.5pp | 98pp |
+| `engagement_efficiency=1.3` | 24.5pp | 98pp |
+| `target_switch_delay=3s` | 24.4pp | 98pp |
+| all combined | 22.4pp | 98pp |
+
+Best improvement is ~5% relative (meme cases only, within noise at n=50)
+and nothing moves the four big divergences. **Defaults were not changed**
+(no `ENGINE_VERSION` bump; golden seeds unaffected). The knobs remain
+available per-scenario for future calibration rounds.
+
+## Residual divergences (justified exceptions)
+
+1. **lion×4 vs wolf×15 (−95pp).** Tier A lets all 15 wolves apply
+   slot-capped focus-fire onto sequential lion victims (ring×2 layers,
+   focus-fire front unit), while Tier B separation + per-agent slots +
+   first-found targeting spreads wolves across lions and they queue —
+   lions sweep-kill wolves faster spatially. → Tier A *target
+   allocation* (proportional split, perfect focus) is the weak model.
+2. **lion×4 vs hawk×50 (+90pp).** Tier A ground-vs-flyer penalty (×0.25)
+   still lets lions kill hawks fast (abstract ring slots per hawk,
+   continuous engagement); Tier B hawks are only targetable in the dive
+   portion of their cycle and harass for ~215s. → Tier A *aerial
+   engagement* model is too generous to ground melee.
+3. **meme rat-defender pairs (+57/+93pp).** In Tier B you die at 30–68s
+   to arriving hawks/lions while 10k defender rats are still mostly
+   alive (survivor fraction 0.95–0.99): rats must physically acquire
+   targets within 4 m inside a separating pile, whereas Tier A counts
+   thousands of surface contacts instantly. Also amplifies the known
+   no-screening simplification. → Tier A *swarm contact throughput* and
+   *screening* are the weak models. This is the most important finding:
+   Tier A rat-defender win rates are optimistic vs spatial reality.
+4. **gorilla×5 vs wolf×15 (−8pp).** Borderline; same focus-spread
+   mechanism as (1), smaller magnitude.
+
+Duration-only divergences in PASS cases (bear/lion 68s→221s,
+rat/hawk 34s→311s) show Tier B stalemates: low-DPS survivors take far
+longer to finish spatially isolated opponents than Tier A's abstract
+front arrives. Win-rate parity hides these; duration is a secondary
+calibration signal for Sprint 8+ work.
+
+## What this means for trust
+
+- Tier A is trustworthy for **swarm-attacker** and **non-rat meme**
+  questions (all PASS, including the 0% floor cases).
+- Tier A is **not** trustworthy for: pack-vs-apex focus fire, aerial
+  harassment outcomes, or rat-defender meme win rates. The UI drift
+  badge flags exactly the suite scenarios; treat other Tier A numbers
+  near those regimes as directional only.
+- Next calibration levers (not fitted here): a Tier A screening factor
+  (defenders intercept before "you"), aerial targetability duty model,
+  and target-allocation dispersion. Revisit after Sprint 8 formats.

@@ -61,6 +61,11 @@ class BatchCreate(BaseModel):
     workers: int = Field(default=0, ge=0, description="0 = auto (CPUs-1)")
 
 
+class CalibrationCreate(BaseModel):
+    quick: bool = False
+    fit: bool = False
+
+
 class ReplayCreate(BaseModel):
     scenario_id: int | None = None
     config: ScenarioConfig | None = None

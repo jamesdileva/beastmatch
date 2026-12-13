@@ -335,6 +335,56 @@ def cmd_bench_b(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_calibrate(args: argparse.Namespace) -> int:
+    from beastmatch.calibration import FIT_CANDIDATES, calibration_suite, run_calibration
+
+    _defs, species_map = _load_species()
+    cases = calibration_suite()
+    if args.quick:
+        cases = [c for c in cases if not c.name.startswith("meme_")]
+    if args.cases:
+        wanted = set(args.cases.split(","))
+        cases = [c for c in cases if c.name in wanted]
+    n_a = args.n_a or (50 if args.quick else 100)
+    n_b = args.n_b or (10 if args.quick else 20)
+    workers = _resolve_workers(args.workers)
+    started = time.perf_counter()
+    report = run_calibration(
+        species_map,
+        cases=cases,
+        n_a=n_a,
+        n_b=n_b,
+        base_seed=args.seed,
+        workers=workers,
+        fit_candidates=FIT_CANDIDATES if args.fit else None,
+        progress_callback=_stderr_progress("calibrate") if workers > 0 else None,
+    )
+    elapsed = time.perf_counter() - started
+    print(
+        f"Calibration A<->B: {report['summary']['cases']} cases (n_a={n_a}, n_b={n_b}, seed={args.seed}) "
+        f"in {elapsed:.1f}s - mean |delta| {report['summary']['mean_abs_delta_pp']:.1f}pp, "
+        f"max |delta| {report['summary']['max_abs_delta_pp']:.1f}pp, PASS {report['summary']['pass_count']}/{report['summary']['cases']}"
+    )
+    print(f"{'case':<28} {'A win%':>7} {'B win%':>7} {'dpp':>7}  verdict  durA->B")
+    for row in report["rows"]:
+        print(
+            f"{row['case']:<28} {_pct(row['win_rate_a']):>7} {_pct(row['win_rate_b']):>7} "
+            f"{row['delta_pp']:>+7.1f}  {row['verdict']:<7} {row['duration_a_s']:.0f}s->{row['duration_b_s']:.0f}s"
+        )
+    if report.get("fit"):
+        print("\nFit candidates (Tier A only, scored vs Tier B):")
+        for cand in report["fit"]["candidates"]:
+            print(
+                f"  params={cand['params']}  mean|delta| {cand['mean_abs_delta_pp']:.1f}pp  max|delta| {cand['max_abs_delta_pp']:.1f}pp"
+            )
+        print(f"  BEST: {report['fit']['best_params']}")
+    if args.out:
+        payload = {**report, "n_a": n_a, "n_b": n_b, "seed": args.seed, "quick": args.quick, "elapsed_s": elapsed}
+        Path(args.out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(f"wrote {args.out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="beastmatch", description="Who wins? Tier A matchup simulator.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -429,6 +479,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_bb.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_bb.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
     p_bb.set_defaults(func=cmd_bench_b)
+
+    p_cal = sub.add_parser("calibrate", help="Tier A vs Tier B calibration suite (+ optional fit search)")
+    p_cal.add_argument("--quick", action="store_true", help="skip full-meme cases, n_a=50 n_b=10")
+    p_cal.add_argument("--fit", action="store_true", help="search Tier A fit parameters against Tier B")
+    p_cal.add_argument("--n-a", type=int, default=0, help="Tier A runs/case (0 = default by mode)")
+    p_cal.add_argument("--n-b", type=int, default=0, help="Tier B runs/case (0 = default by mode)")
+    p_cal.add_argument("--seed", type=int, default=42)
+    p_cal.add_argument("--workers", type=int, default=0, help="workers (0=auto, 1=sequential)")
+    p_cal.add_argument("--cases", default=None, help="comma-separated case names to subset")
+    p_cal.add_argument("--out", default=None)
+    p_cal.set_defaults(func=cmd_calibrate)
     return parser
 
 

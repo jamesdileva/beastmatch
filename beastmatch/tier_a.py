@@ -45,6 +45,7 @@ class Cohort:
     distance_m: float = 0.0  # distance to arena centre (defenders sit at 0)
     front_hp_remaining: float = 0.0  # focus-fire: HP left on the current victim
     ammo_remaining: float = math.inf
+    alloc_prev: dict[int, float] = field(default_factory=dict)  # smoothed target shares (target_switch_delay)
 
     @property
     def alive(self) -> int:
@@ -275,6 +276,24 @@ class TierASimulator:
                 # focus the single weakest (least front-HP) eligible target
                 candidates.sort(key=lambda item: (item[0].front_hp_remaining, item[1]))
                 candidates = candidates[:1]
+
+            # target-switch smoothing (fit parameter): allocation shares chase the
+            # desired proportional split with time constant `target_switch_delay`
+            # instead of jumping instantly when targets arrive/die.
+            delay = rules.target_switch_delay
+            if delay > 0 and len(candidates) > 1:
+                total_w = sum(item[3] for item in candidates)
+                if total_w > 0:
+                    alpha = 1.0 - math.exp(-dt / delay)
+                    blended: dict[int, float] = {}
+                    for _t, t_idx0, _s, w0 in candidates:
+                        desired = w0 / total_w
+                        blended[t_idx0] = (1.0 - alpha) * attacker.alloc_prev.get(t_idx0, desired) + alpha * desired
+                    norm = sum(blended.values())
+                    if norm > 0:
+                        blended = {k: v / norm for k, v in blended.items()}
+                        attacker.alloc_prev = dict(blended)
+                        candidates = [(t0, i0, s0, blended[i0] * total_w) for t0, i0, s0, _w in candidates]
 
             # proportional allocation with slot caps + greedy reallocation of leftovers
             candidates.sort(key=lambda item: (-item[3], item[2], item[1]))

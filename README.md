@@ -18,6 +18,7 @@ python -m beastmatch sweep-count --defender lion --defender-count 4 --attacker r
 python -m beastmatch run --scenario examples/meme.yaml --n 100
 python -m beastmatch run-b --defenders hawk,rat --seed 42   # Tier B headless battle
 python -m beastmatch bench-b --defenders hawk,rat --steps 300
+python -m beastmatch calibrate --quick --out calibration-results.json
 ```
 
 `run` evaluates one meme defender pair (you + 2 groups vs. the other 7).
@@ -142,6 +143,18 @@ session. Known v1 limits: frames render latest-only (no cross-frame
 interpolation — dead-agent omission breaks index correspondence; needs
 agent IDs in a future frame-format revision); solver jobs aren't
 cancellable mid-flight.
+
+**Sprint 7 Calibration A↔B (done — trust milestone, with findings):**
+15-case suite in `beastmatch/calibration.py` (`calibrate` CLI, UI
+Calibration tab, persisted runs schema v4, drift badges on batch results).
+Full run (n=100 A / n=20 B): **10/15 PASS** at ±5pp, mean |Δ| 23.1pp.
+Fit search over `arrival_spread`/`engagement_efficiency`/
+`target_switch_delay` (new Tier A mechanism, default 0) barely helped
+(23.7→22.4pp) so **defaults were kept** and the four structural
+divergences are documented exceptions in `docs/calibration.md` —
+notably Tier A rat-defender meme win rates run 57–93% above Tier B.
+Treat Tier A as trustworthy for swarm-attacker/non-rat questions,
+directional for pack-focus, aerial, and rat-defence regimes.
 
 ## Model notes (v0.1 simplifications)
 

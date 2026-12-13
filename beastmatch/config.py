@@ -139,6 +139,7 @@ class RulesConfig(BaseModel):
     morale_break_threshold: float = Field(default=0.5, gt=0.0, le=1.0)
     arrival_spread: float = Field(default=0.10, ge=0.0, le=1.0, description="Tier A fit parameter (calibrated vs Tier B later).")
     engagement_efficiency: float = Field(default=1.0, gt=0.0, description="Tier A fit parameter multiplying contact slots.")
+    target_switch_delay: float = Field(default=0.0, ge=0.0, le=120.0, description="Tier A fit parameter (seconds): how slowly an attacker's target allocation can shift. 0 = instant reallocation.")
 
     @model_validator(mode="after")
     def _check_overrides(self) -> RulesConfig:

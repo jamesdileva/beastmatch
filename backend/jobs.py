@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from backend import services
-from backend.db import BatchRow, RunRow, ScenarioRow, SolverJobRow
+from backend.db import BatchRow, CalibrationRunRow, RunRow, ScenarioRow, SolverJobRow
 from beastmatch import ENGINE_VERSION
 from beastmatch.analysis import summarize_batch
 from beastmatch.config import ScenarioConfig
@@ -250,6 +250,67 @@ class JobManager:
                     job.status = "error"
                     job.error = f"{type(exc).__name__}: {exc}"
                     job.finished_at = _now()
+                    session.commit()
+            except Exception:
+                session.rollback()
+            state.status = "error"
+            state.error = f"{type(exc).__name__}: {exc}"
+        finally:
+            session.close()
+
+    # -- calibration ----------------------------------------------------------------
+
+    def start_calibration(self, run_id: int, total_units: int) -> JobState:
+        state = self._register("calibration", run_id, total_units)
+        thread = threading.Thread(target=self._run_calibration, args=(run_id, state), daemon=True)
+        thread.start()
+        return state
+
+    def _run_calibration(self, run_id: int, state: JobState) -> None:
+        from beastmatch.calibration import FIT_CANDIDATES, calibration_suite, run_calibration
+
+        session = self._factory()
+        try:
+            row = session.get(CalibrationRunRow, run_id)
+            params = json.loads(row.params_json or "{}")
+            species_map = resolved_species_map(session, row.profile_id)
+            row.status = "running"
+            session.commit()
+            state.status = "running"
+
+            cases = calibration_suite()
+            if params.get("quick"):
+                cases = [c for c in cases if not c.name.startswith("meme_")]
+
+            def progress(done: int, total: int) -> None:
+                state.done = done
+                state.total = total
+
+            report = run_calibration(
+                species_map,
+                cases=cases,
+                n_a=int(params.get("n_a", 50 if params.get("quick") else 100)),
+                n_b=int(params.get("n_b", 10 if params.get("quick") else 20)),
+                base_seed=int(params.get("seed", 42)),
+                workers=auto_workers(),
+                fit_candidates=FIT_CANDIDATES if params.get("fit") else None,
+                progress_callback=progress,
+            )
+            row = session.get(CalibrationRunRow, run_id)
+            row.results_json = json.dumps(report)
+            row.status = "done"
+            row.finished_at = _now()
+            session.commit()
+            state.status = "done"
+            state.done = state.total
+        except Exception as exc:
+            traceback.print_exc()
+            try:
+                row = session.get(CalibrationRunRow, run_id)
+                if row is not None:
+                    row.status = "error"
+                    row.error = f"{type(exc).__name__}: {exc}"
+                    row.finished_at = _now()
                     session.commit()
             except Exception:
                 session.rollback()

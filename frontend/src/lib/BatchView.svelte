@@ -6,6 +6,7 @@
     cancelBatch,
     createReplay,
     getBatch,
+    getLatestCalibration,
     getScenario,
     listProfiles,
     listRuns,
@@ -13,7 +14,7 @@
     pct,
     subscribeJob,
   } from "./api";
-  import type { Batch, Profile, RunRow, ScenarioPayload, SpeciesDef } from "./types";
+  import type { Batch, CalibrationRow, Profile, RunRow, ScenarioPayload, SpeciesDef } from "./types";
 
   export let batchId: number;
   export let onBack: (() => void) | undefined = undefined;
@@ -29,6 +30,7 @@
   let chartEl: HTMLDivElement;
   let chart: any = null;
   let unsubscribe: (() => void) | null = null;
+  let calibRow: CalibrationRow | null = null;
 
   $: profileName = profiles.find((p) => p.id === batch?.profile_id)?.name ?? "—";
   $: lowConfidence = (() => {
@@ -52,6 +54,12 @@
     try {
       batch = await getBatch(batchId);
       scenario = await getScenario(batch.scenario_id);
+      try {
+        const latest = await getLatestCalibration();
+        calibRow = latest.results?.rows.find((r) => r.config_hash === scenario?.config_hash) ?? null;
+      } catch {
+        calibRow = null; // no calibration runs yet
+      }
       profiles = await listProfiles();
       species = await listSpecies(batch.profile_id ?? undefined);
       if (batch.status === "done" || batch.status === "cancelled") {
@@ -171,6 +179,16 @@
           </div>
         </div>
       </div>
+      {#if calibRow}
+        {@const deltaPp = (batch.summary.defender_win_rate - calibRow.win_rate_b) * 100}
+        <p style="margin-top:0.8rem">
+          <span class:calib-pass={Math.abs(deltaPp) <= 5} class:calib-drift={Math.abs(deltaPp) > 5}>
+            Tier B calibration: {pct(calibRow.win_rate_b)} ({calibRow.verdict}) — this batch vs Tier B Δ
+            {deltaPp > 0 ? "+" : ""}{deltaPp.toFixed(1)}pp {Math.abs(deltaPp) <= 5 ? "✓ PASS" : "⚠ DRIFT"}
+          </span>
+          <span class="muted">(same scenario config, default-profile calibration baseline)</span>
+        </p>
+      {/if}
       <div bind:this={chartEl} style="width:100%;height:280px;margin-top:1rem" />
     {:else if batch.status === "done" || batch.status === "cancelled"}
       <p class="muted">No persisted runs (batch was cancelled before any chunk completed, or errored).</p>
@@ -201,3 +219,8 @@
     </details>
   </div>
 {/if}
+
+<style>
+  .calib-pass { color: var(--good); font-weight: 600; }
+  .calib-drift { color: var(--bad); font-weight: 600; }
+</style>
