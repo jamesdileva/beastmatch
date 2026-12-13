@@ -41,7 +41,9 @@ class ResolvedSpecies:
     reload_s: float
     effective_range_m: float
     dive_duty_cycle: float
-    abilities: tuple[str, ...]
+    dive_time_s: float = 2.0
+    recover_time_s: float = 6.0
+    abilities: tuple[str, ...] = ()
 
 
 def effective_damage(dmg: float, flat_armor: float, pct_reduction: float, min_frac: float = 0.05) -> float:

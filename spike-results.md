@@ -10,9 +10,29 @@
 - **Update (Sprint 4):** rebuilt with the built SPA bundled (`npm --prefix frontend run build` first — `backend/static/` is gitignored build output). Frozen smoke re-verified: `/` serves the SPA, `/api/meme/counts` OK, and a **parallel batch through the frozen exe completed** (`POST /api/batches` n=5 workers=auto → done), proving frozen multiprocessing spawn. Schema now v2.
 - Still owed: clean-machine/VM install test (Sprint 9).
 
-## Tier B perf spike: NOT DONE
+## Tier B perf spike: DONE (Sprint 5) — uniform grid, no KD-tree, no Numba
 
-Numpy SoA 10k-agent step timing unmeasured. Budget remains sim ≤30 ms/step, ≥30 fps render. Decide at Sprint 5 kickoff (grid vs cKDTree, Canvas vs PixiJS, Numba yes/no) — no decisions taken yet.
+Measured with `python -m beastmatch bench-b` (12-core box, 10,096 agents):
+
+| Scenario | Steps | Mean ms/step |
+|----------|-------|--------------|
+| lion+gorilla defenders (transit + early combat) | 190 to outcome | ~10.3 |
+| hawk+rat defenders (worst case: defender swarm melee) | 274 to outcome | ~10.5 |
+
+Budget: ≤30 ms/step → **PASS with ~3× headroom**. Decisions:
+
+- **Spatial index: uniform grid (2 m cells), buckets ordered by (cell, side).**
+  The side-bucketed ordering was the key optimization: a naive grid cost
+  46 ms/step, and a rat-defender pile cost >1,000 ms/step because targeting
+  scanned ~70 own-side rats before any enemy in every cell. Enemy-side
+  slices + a coarse-cell acquisition gate + first-found melee targeting +
+  20-tick staggered retargeting brought the worst case to ~10.5 ms/step.
+- **cKDTree: not needed.** **Numba: not needed** (and avoids packaging risk).
+- Movement/separation/attacks are numpy-vectorized; Python loops only over
+  retarget subsets and slot-accepted attackers.
+
+Known scaling caveat: timings are for this machine; denser custom scenarios
+(multiple 10k swarms per side) will cost more — re-bench before Sprint 6 LOD work.
 
 ## Render spike: NOT DONE
 

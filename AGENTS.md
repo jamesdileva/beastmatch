@@ -52,8 +52,10 @@ stats researched; human HP/screening is a documented modeling decision) →
 Sprint 3 process-pool runner (done) → Sprint 1 data layer (done: SQLite/
 profiles/API in `backend/`, packaging spike same-machine PASS) →
 Sprint 4 frontend (done: Svelte SPA in `frontend/`, scenarios/batches/
-SSE/persistence API, packaged build includes UI) → **Sprint 5 Tier B**
-(perf + render spikes first). See roadmap Status for detail. Repo:
+SSE/persistence API, packaged build includes UI) → Sprint 5 Tier B
+(done headless: `beastmatch/tier_b/`, perf spike PASS ~10.5 ms/step @10k) →
+**Sprint 6 Live Arena** (render spike first). See roadmap Status for
+detail. Repo:
 https://github.com/jamesdileva/beastmatch
 
 ## Commands

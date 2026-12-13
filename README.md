@@ -16,6 +16,8 @@ python -m beastmatch sensitivity --defenders hawk,rat --n 100 --seed 42
 python -m beastmatch sweep-aggression --defenders hawk,rat --species rat --n 100
 python -m beastmatch sweep-count --defender lion --defender-count 4 --attacker rat --n 100
 python -m beastmatch run --scenario examples/meme.yaml --n 100
+python -m beastmatch run-b --defenders hawk,rat --seed 42   # Tier B headless battle
+python -m beastmatch bench-b --defenders hawk,rat --steps 300
 ```
 
 `run` evaluates one meme defender pair (you + 2 groups vs. the other 7).
@@ -113,6 +115,16 @@ provenance), batch history. Dev: `npm --prefix frontend run dev` (proxies
 to `backend/static/` (gitignored) which FastAPI serves; rebuild the exe
 after `npm --prefix frontend run build`. Frozen exe verified end-to-end
 including a parallel batch through the packaged app.
+
+**Sprint 5 Tier B engine (done, headless):** spatial agent sim in
+`beastmatch/tier_b/` (SoA world, ring/centre spawns, seek+separation,
+uniform-grid index with staggered retargeting, engagement-slot attacks via
+the shared rules incl. hawk dive cycles and hunter ranged/ammo, morale,
+binary frame encoder). `python -m beastmatch run-b --defenders hawk,rat`
+runs one battle headless; `bench-b` measures perf — **10,496 agents at
+~10.5 ms/step** vs the 30 ms budget (see `spike-results.md` for the
+grid-vs-KD-tree/Numba decision). Deterministic per seed; invariants tested.
+Not yet wired to the UI — that's Sprint 6 (live arena over WebSocket).
 
 ## Model notes (v0.1 simplifications)
 

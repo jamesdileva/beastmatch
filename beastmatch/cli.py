@@ -274,6 +274,67 @@ def cmd_vs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run_b(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    from beastmatch.tier_b import tier_b_run
+
+    _defs, species_map = _load_species()
+    cfg = build_meme_scenario(
+        tuple(args.defenders.split(",")),
+        preset=args.preset,
+        targeting=args.targeting,
+        aggression_overrides=_parse_overrides(args.aggression),
+    )
+    frames: list[bytes] = []
+
+    def on_frame(frame: bytes) -> None:
+        if args.frames_out:
+            frames.append(frame)
+
+    started = time.perf_counter()
+    result = tier_b_run(
+        cfg,
+        species_map,
+        np.random.default_rng(args.seed),
+        max_steps=args.steps or None,
+        on_frame=on_frame if args.frames_out else None,
+        frame_every=max(1, args.frame_every),
+    )
+    elapsed = time.perf_counter() - started
+    print(
+        f"tier-b meme defenders={args.defenders} preset={args.preset} seed={args.seed}: "
+        f"{result.outcome} at {result.duration_s:.1f}s ({result.steps} steps, "
+        f"{result.mean_step_ms:.1f} ms/step, {1000 * elapsed / max(result.steps, 1):.1f} ms/step wall incl overhead)"
+    )
+    print(f"  survivors={result.survivors_by_species}")
+    print(f"  dead={result.dead_by_species}")
+    if args.frames_out:
+        Path(args.frames_out).write_bytes(b"".join(frames))
+        print(f"  wrote {len(frames)} frames ({sum(len(f) for f in frames)} bytes) to {args.frames_out}")
+    return 0
+
+
+def cmd_bench_b(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    from beastmatch.tier_b import tier_b_run
+
+    _defs, species_map = _load_species()
+    cfg = build_meme_scenario(
+        tuple(args.defenders.split(",")),
+        preset=args.preset,
+        targeting=args.targeting,
+    )
+    result = tier_b_run(cfg, species_map, np.random.default_rng(args.seed), max_steps=args.steps)
+    print(
+        f"bench-b defenders={args.defenders} agents={result.world.n if result.world else '?'} "
+        f"steps={result.steps} outcome={result.outcome} mean_step={result.mean_step_ms:.2f} ms "
+        f"(budget 30 ms/step)"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="beastmatch", description="Who wins? Tier A matchup simulator.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -349,6 +410,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_sc.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
     p_sc.add_argument("--out", default=None)
     p_sc.set_defaults(func=cmd_sweep_count)
+
+    p_rb = sub.add_parser("run-b", help="run ONE Tier B spatial meme battle headless")
+    p_rb.add_argument("--defenders", default="hawk,rat")
+    p_rb.add_argument("--seed", type=int, default=42)
+    p_rb.add_argument("--steps", type=int, default=0, help="max sim steps (0 = to completion/time cap)")
+    p_rb.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
+    p_rb.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
+    p_rb.add_argument("--aggression", default=None)
+    p_rb.add_argument("--frames-out", default=None, help="write binary frames (format: beastmatch/tier_b/frames.py)")
+    p_rb.add_argument("--frame-every", type=int, default=5)
+    p_rb.set_defaults(func=cmd_run_b)
+
+    p_bb = sub.add_parser("bench-b", help="Tier B perf: mean ms/step on a meme scenario")
+    p_bb.add_argument("--defenders", default="lion,gorilla")
+    p_bb.add_argument("--seed", type=int, default=42)
+    p_bb.add_argument("--steps", type=int, default=300)
+    p_bb.add_argument("--preset", default="meme_canon", choices=["meme_canon", "realistic", "custom"])
+    p_bb.add_argument("--targeting", default="nearest", choices=["nearest", "you_first", "weakest_first"])
+    p_bb.set_defaults(func=cmd_bench_b)
     return parser
 
 

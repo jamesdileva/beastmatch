@@ -42,7 +42,8 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 | 2 | ~85% | Tier A + CLI done (`python -m beastmatch`, scenario YAML supported); golden-seed test added in Step 1 |
 | 3 | ~85% | Process-pool runner + API completion done: scenarios/batches/solver jobs persisted (schema v2), SSE progress, cancel/delete, JSON/CSV export (36×1,000 in 96.5s on 12 cores). Still owed: casualty bands (survival histogram is client-side from runs) |
 | 4 | **Done (Milestone 1)** | Svelte+TS SPA served by FastAPI: Solver pick-2/run-all-36 + heatmap, batch results w/ assumptions drawer, Species Library edit/clone, batch history. Packaged build includes UI (frozen exe smoke incl. parallel batch PASS) |
-| 5–7 | 0% | Tier B, Arena, calibration harness not started (Tier A fit knobs only; perf/render spikes owed first) |
+| 5 | **Done (headless)** | Tier B spatial engine (`beastmatch/tier_b/`): SoA world, grid index + staggered targeting, slots/shared-rules attacks, hawk dive, hunter ranged, morale, binary frames. Perf spike PASS: ~10.5 ms/step @10,096 agents (budget 30) — grid chosen, no KD-tree/Numba (`spike-results.md`). Determinism + invariants tested |
+| 6–7 | 0% | Live Arena (WS + Canvas; render spike owed), calibration harness not started |
 | 8 | ~25% + Step 1 | **Step 1 pulled Sprint 8's sweeps/sensitivity forward**: tornado says rat throughput + human HP drive outcomes (see README). Break-even queries work via CLI. `attackers_allied` still inert; FFA reporting owed |
 | 9 | ~20% | README/JSON export exist; no logging/settings/clean-machine test |
 
@@ -51,7 +52,8 @@ engine-first leapfrog to answer the meme via CLI before web/DB.
 Sprint 3 process-pool runner (done) → Sprint 1 data layer (done, incl.
 packaging spike same-machine PASS — see `spike-results.md`) →
 Sprint 4 frontend + Sprint 3 API completion (done — **Milestone 1 reached**) →
-**Sprint 5 Tier B** (perf spike + render spike first, per Sprint 0 exit criteria).
+Sprint 5 Tier B headless engine (done; perf spike PASS) →
+**Sprint 6 Live Arena** (render spike first: Canvas 2D @10–20k dots vs PixiJS).
 Repo: https://github.com/jamesdileva/beastmatch — per-sprint workflow in
 `AGENTS.md` (plan/scope → implement → verify → document → commit + push).
 

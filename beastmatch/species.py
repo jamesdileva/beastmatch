@@ -53,6 +53,8 @@ def resolve_species(species: SpeciesDef) -> ResolvedSpecies:
     reload_s = 0.0
     effective_range_m = 0.0
     dive_duty_cycle = 1.0
+    dive_time_s = 2.0
+    recover_time_s = 6.0
     targets_per_hit = int(species.stat("targets_per_hit", default=1))
 
     for ability in species.abilities:
@@ -68,6 +70,8 @@ def resolve_species(species: SpeciesDef) -> ResolvedSpecies:
         elif ability.type == "hit_and_run":
             dive = float(ability.dive_time_s or 2.0)
             recover = float(ability.recover_time_s or 8.0)
+            dive_time_s = dive
+            recover_time_s = recover
             dive_duty_cycle = dive / max(dive + recover, 1e-9)
             effective_rate = nominal_rate * dive_duty_cycle
         elif ability.type == "sweep":
@@ -103,6 +107,8 @@ def resolve_species(species: SpeciesDef) -> ResolvedSpecies:
         reload_s=reload_s,
         effective_range_m=effective_range_m,
         dive_duty_cycle=dive_duty_cycle,
+        dive_time_s=dive_time_s,
+        recover_time_s=recover_time_s,
         abilities=tuple(a.type for a in species.abilities),
     )
 
