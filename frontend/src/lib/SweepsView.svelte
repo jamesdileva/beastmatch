@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as echarts from "echarts";
   import { onDestroy, onMount } from "svelte";
-  import { getSweep, listProfiles, memeCounts, startSweep } from "./api";
+  import { getSweep, listProfiles, listSpecies, memeCounts, startSweep } from "./api";
   import { build1v1Config, buildMemeConfig } from "./scenario";
   import { chartGrid, chartInk, chartMuted } from "./theme";
   import type { Profile, SweepPayload } from "./types";
@@ -9,6 +9,7 @@
   export let onOpenInfo: (() => void) | undefined = undefined;
 
   let orders: string[] = [];
+  let allSpecies: string[] = [];
   let counts: Record<string, number> = {};
   let profiles: Profile[] = [];
   let profileId: number | null = null;
@@ -135,6 +136,7 @@
       const meme = await memeCounts();
       orders = meme.species;
       counts = meme.counts;
+      allSpecies = (await listSpecies()).map((s) => s.slug);
       profiles = await listProfiles();
       profileId = profiles.find((p) => p.is_default)?.id ?? null;
     } catch (e) {
@@ -176,9 +178,9 @@
 <div class="card">
   <h2>Count break-even (1v1)</h2>
   <div class="controls">
-    <label>Defender <select bind:value={defSpecies}>{#each orders as s}<option value={s}>{s}</option>{/each}</select></label>
+    <label>Defender <select bind:value={defSpecies}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select></label>
     <label>Count <input type="number" min="1" bind:value={defCount} /></label>
-    <label>Attacker <select bind:value={attSpecies}>{#each orders as s}<option value={s}>{s}</option>{/each}</select></label>
+    <label>Attacker <select bind:value={attSpecies}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select></label>
     <label>Counts (comma) <input style="width:16rem" bind:value={countsText} /></label>
     <label>Runs/point <input type="number" min="1" bind:value={countN} /></label>
     <button class="primary" disabled={busy()} on:click={() => launch("count", { config: build1v1Config(defSpecies, defCount, attSpecies, 1), profile_id: profileId, species: attSpecies, counts: parseInts(countsText), side_name: "attackers", n_runs: countN, seed })}>Run count sweep</button>

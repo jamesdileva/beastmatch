@@ -26,7 +26,10 @@ def species_map():
 
 def test_species_data_loads_core_roster():
     defs = load_species_defs()
-    assert set(defs) == {"hawk", "gator", "bear", "bull", "hunter", "wolf", "rat", "gorilla", "lion", "human"}
+    assert set(defs) == {
+        "hawk", "gator", "bear", "bull", "hunter", "wolf", "rat", "gorilla", "lion", "human",
+        "tiger", "elephant", "hippo", "python", "ant",
+    }
 
 
 def test_all_stats_carry_provenance_fields():

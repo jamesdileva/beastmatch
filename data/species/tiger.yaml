@@ -1,0 +1,23 @@
+slug: tiger
+name: Tiger
+category: mammal
+icon: tiger
+stats:
+  mass_kg:        {value: 200,   unit: kg,   source: src_tiger_mass_speed, confidence: med, note: "large male; contemporary wild male Siberian avg 176 kg, historical avg 215 kg, range to ~306 kg"}
+  hp:             {value: 550,   unit: hp,   source: null, confidence: low, note: "modeled; above lion (420) for larger frame"}
+  flat_armor:     {value: 2,     unit: hp,   source: null, confidence: low, note: "hide proxy, like lion"}
+  pct_reduction:  {value: 0.10,  unit: "-",  source: null, confidence: low, note: ""}
+  damage_per_hit: {value: 55,    unit: hp,   source: src_carnivore_bite_rozycka2024, confidence: low, note: "modeled canine 3375N / carnassial 4172N (Rozycka2024); strongest felid bite in that dataset; raised above lion 42 for canine size; conversion confidence low"}
+  attack_rate:    {value: 0.6,   unit: hz,   source: null, confidence: low, note: "like lion"}
+  reach_m:        {value: 0.8,   unit: m,    source: null, confidence: low, note: ""}
+  speed_sprint_mps: {value: 16.0, unit: m/s, source: src_tiger_mass_speed, confidence: med, note: "short-burst 49-65 km/h reported; 16 m/s = 57.6 km/h in range"}
+  footprint_m2:   {value: 1.1,   unit: m2,   source: null, confidence: med, note: ""}
+  radius_m:       {value: 0.7,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 2.9,  unit: m2,   source: null, confidence: low, note: "climbable area"}
+  morale_resolve: {value: 0.8,   unit: 0-1,  source: null, confidence: low, note: "solitary apex assumption"}
+  p_hit_base:     {value: 0.6,   unit: "-",  source: null, confidence: low, note: "like lion"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: low, note: "overridden by sweep below"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: sweep, targets_per_hit: 2}

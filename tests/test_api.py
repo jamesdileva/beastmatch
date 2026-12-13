@@ -47,7 +47,7 @@ def test_seed_idempotent_and_preserves_edits(session_factory):
         clone_rat = next(s for s in services.species_for_profile(session, clone.id) if s.slug == "rat")
         assert clone_rat.stats["damage_per_hit"].value == 9.0
         defaults_2 = services.species_for_profile(session)
-    assert len(defaults_1) == len(defaults_2) == 10
+    assert len(defaults_1) == len(defaults_2) == 15  # core 10 + post-v1 expansion 5
     rat_default = next(s for s in defaults_2 if s.slug == "rat")
     assert rat_default.stats["damage_per_hit"].value == 1.0
 
@@ -61,7 +61,7 @@ def test_health_and_species_provenance(client):
     assert health.json()["schema_version"] == SCHEMA_VERSION
 
     species = client.get("/api/species").json()
-    assert len(species) == 10
+    assert len(species) == 15  # core 10 + post-v1 expansion 5
     for sp in species:
         for stat in sp["stats"].values():
             assert stat["confidence"] in {"low", "med", "high"}

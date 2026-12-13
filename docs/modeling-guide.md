@@ -67,6 +67,26 @@ pins only the damage factor; rat `attack_rate` (repeated biting in
 contact) and `p_hit` vs large moving animals remain modeled assumptions
 and dominate the remaining uncertainty.
 
+## 2b. Roster expansion (post-v1, 2026-12-13)
+
+Added with the same research-first rule: tiger (200 kg, Rozycka 2024
+canine/carnassial 3375/4172 N → damage 55), African elephant bull
+(5000 kg, ADW running gait to 24 km/h → speed 7 m/s; damage 120 is a
+modeled tusk/trample charge proxy — no bite-force analogue exists),
+hippopotamus (1500 kg, ~30 km/h reported; damage 110 modeled from tusk
+gape/charge — popular "3× lion bite" claims are unmeasured and unused),
+reticulated python (75 kg large female, ~1 mph travel; constriction
+suffocation modeled as melee damage/sec, `grapple` has no separate
+Tier A effect yet), and army ants *Eciton* (workers 3–12 mm, colonies
+of 150k–700k; per-ant stats are a swarm-integral stand-in). Ants are
+**Tier-A-only in practice**: column advance is ~20 m/h at colony scale,
+so from the standard 300 m ring they never arrive inside the time cap
+(use small spawn radii or defenders), and 100k+ agents are impractical
+for Tier B. Orcas/sharks remain deferred — they need water terrain,
+which is a separate backlog item. All five are available in Builder/
+1v1/FFA/calibration (suite grew 15→19 cases, all four new cases PASS
+at ±5pp); the canonical meme Solver stays the core 9 by design.
+
 ## 3. Hawk dive/strike mechanics → hit_and_run
 
 What the literature actually measured for the red-tailed hawk

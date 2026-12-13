@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { createBatch, createReplay, listProfiles, memeCounts } from "./api";
+  import { createBatch, createReplay, listProfiles, listSpecies, memeCounts } from "./api";
   import { build1v1Config, buildMemeConfig } from "./scenario";
   import { getRunDefaults } from "./settings";
   import type { Profile } from "./types";
@@ -12,6 +12,7 @@
   type Side = { name: string; role: string; includeYou: boolean; groups: Group[] };
 
   let orders: string[] = [];
+  let allSpecies: string[] = [];
   let counts: Record<string, number> = {};
   let profiles: Profile[] = [];
   let profileId: number | null = null;
@@ -142,6 +143,7 @@
       const meme = await memeCounts();
       orders = meme.species;
       counts = meme.counts;
+      allSpecies = (await listSpecies()).map((s) => s.slug);
       profiles = await listProfiles();
       profileId = profiles.find((p) => p.is_default)?.id ?? null;
     } catch (e) {
@@ -188,10 +190,10 @@
     </div>
   {:else if formatTab === "1v1"}
     <div class="controls">
-      <label>Defender <select bind:value={oneDef}>{#each orders as s}<option value={s}>{s}</option>{/each}</select></label>
+      <label>Defender <select bind:value={oneDef}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select></label>
       <label>Count <input type="number" min="1" bind:value={oneDefCount} /></label>
       <span class="muted">vs</span>
-      <label>Attacker <select bind:value={oneAtt}>{#each orders as s}<option value={s}>{s}</option>{/each}</select></label>
+      <label>Attacker <select bind:value={oneAtt}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select></label>
       <label>Count <input type="number" min="1" bind:value={oneAttCount} /></label>
     </div>
   {:else if formatTab === "teams"}
@@ -208,7 +210,7 @@
         </div>
         {#each side.groups as group, gi}
           <div class="controls" style="margin-bottom:0.35rem">
-            <select bind:value={group.species}>{#each orders as s}<option value={s}>{s}</option>{/each}</select>
+            <select bind:value={group.species}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select>
             <span class="muted">×</span>
             <input type="number" min="1" style="width:6rem" bind:value={group.count} />
             <button disabled={side.groups.length <= 1} on:click={() => removeGroup(side, gi)}>×</button>
@@ -221,7 +223,7 @@
     <p class="muted">Free-for-all: every species is its own faction. Results report the last species standing (and last cohort).</p>
     {#each ffaGroups as group, gi}
       <div class="controls" style="margin-bottom:0.35rem">
-        <select bind:value={group.species}>{#each orders as s}<option value={s}>{s}</option>{/each}</select>
+        <select bind:value={group.species}>{#each allSpecies as s}<option value={s}>{s}</option>{/each}</select>
         <span class="muted">×</span>
         <input type="number" min="1" style="width:6rem" bind:value={group.count} />
         <button disabled={ffaGroups.length <= 2} on:click={() => (ffaGroups = ffaGroups.filter((_, i) => i !== gi))}>×</button>

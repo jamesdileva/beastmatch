@@ -92,3 +92,23 @@ def test_sweep_api_aggression_and_tornado(tmp_path):
     done3 = _wait_sweep(client, started3.json()["id"])
     assert done3["status"] == "done", done3
     assert [p["count"] for p in done3["results"]["points"]] == [10, 1000]
+
+
+def test_expansion_species_run(species_map):
+    # tiger / elephant / hippo / python are full-roster species in both engines' data path
+    tiger_cfg = build_1v1("tiger", 1, "lion", 4, preset="meme_canon")
+    _r, summary = run_batch(tiger_cfg, species_map, base_seed=1, n_runs=5, workers=1)
+    assert summary.n_runs == 5
+    elephant_cfg = build_1v1("elephant", 1, "wolf", 15, preset="meme_canon")
+    _r2, summary2 = run_batch(elephant_cfg, species_map, base_seed=1, n_runs=3, workers=1)
+    assert summary2.n_runs == 3
+
+
+def test_ant_swarm_tier_a_only(species_map):
+    # Army ants: Tier A cohort handles 100k attackers; spawn radius small so they arrive.
+    from beastmatch.solver import build_1v1 as _b1
+
+    cfg = _b1("gorilla", 5, "ant", 100000, preset="meme_canon", spawn_radius_m=20.0)
+    results, summary = run_batch(cfg, species_map, base_seed=1, n_runs=3, workers=1)
+    assert summary.n_runs == 3
+    assert all(r.survivors_by_species.get("ant", 0) + r.dead_by_species.get("ant", 0) == 100000 for r in results)

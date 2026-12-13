@@ -178,6 +178,18 @@ Spot-check flagged wolf damage as pivotal in Tier A 1v1s
 (gorilla-vs-wolf flipped 92%→37%) — documented in
 `docs/calibration.md` as the top R2b question.
 
+**Post-v1 roster expansion (done):** tiger, African elephant,
+hippopotamus, reticulated python, and army ants (*Eciton*) added
+research-first (sources in `data/sources.yaml`, conversion notes in
+`docs/modeling-guide.md`). Available in Builder/1v1/FFA/Sweeps and the
+Species Library (roster now 15); the canonical meme Solver stays the
+core 9. Calibration suite grew to 19 cases — all four new cases PASS
+(elephant vs lions 81% Tier A vs 80% Tier B). Ants are Tier-A-only at
+realistic counts (100k agents; colony advance ~20 m/h means they need
+small spawn radii). Orcas/sharks remain deferred pending water
+terrain. The clean-VM install test is deferred to the user (fresh-PC
+check); isolated-copy smoke already passes.
+
 **Sprint 8 Sweeps/Formats/Caveats (done):** the attackers-allied toggle now
 works (builder splits attackers into per-species factions; configs that
 claim unallied attackers in one side are rejected), FFA format reports

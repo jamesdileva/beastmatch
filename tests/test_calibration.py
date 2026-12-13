@@ -19,9 +19,9 @@ def species_map():
 
 def test_suite_integrity():
     suite = calibration_suite()
-    assert len(suite) == 15
+    assert len(suite) == 19  # 15 original + 4 expansion cases (ants are Tier-A-only, not in suite)
     names = [c.name for c in suite]
-    assert len(set(names)) == 15
+    assert len(set(names)) == 19
     assert {"meme_hawk+rat", "meme_bull+rat", "meme_lion+gorilla"} <= set(names)
     for case in suite:
         assert case.cfg.config_hash()  # validates + hashes without error
@@ -61,8 +61,8 @@ def test_calibration_api_quick_lifecycle(tmp_path):
             break
         time.sleep(1.0)
     assert payload["status"] == "done", payload
-    assert payload["results"]["summary"]["cases"] == 12  # quick excludes 3 meme cases
-    assert len(payload["results"]["rows"]) == 12
+    assert payload["results"]["summary"]["cases"] == 16  # quick excludes 3 meme cases from 19
+    assert len(payload["results"]["rows"]) == 16
 
     latest = client.get("/api/calibration/latest").json()
     assert latest["id"] == run_id

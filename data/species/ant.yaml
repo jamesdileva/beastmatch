@@ -1,0 +1,23 @@
+slug: ant
+name: Army Ant (Eciton worker)
+category: insect
+icon: ant
+stats:
+  mass_kg:        {value: 0.0001, unit: kg,  source: src_ant_eciton_adw, confidence: low, note: "worker length 3-12 mm (ADW); 0.1 g is a large soldier-scale worker - modeled representative"}
+  hp:             {value: 1,     unit: hp,   source: null, confidence: low, note: "per-ant scale anchor; colony combat is by the hundreds of thousands"}
+  flat_armor:     {value: 0,     unit: hp,   source: null, confidence: med, note: "exoskeleton negligible at game scale"}
+  pct_reduction:  {value: 0.0,   unit: "-",  source: null, confidence: med, note: ""}
+  damage_per_hit: {value: 0.1,   unit: hp,   source: null, confidence: low, note: "modeled mandible bite/sting per ant; colony damage is an emergent swarm integral, not melee strength; conversion confidence low"}
+  attack_rate:    {value: 2.0,   unit: hz,   source: null, confidence: low, note: "bites/sec in contact (modeled)"}
+  reach_m:        {value: 0.01,  unit: m,    source: null, confidence: med, note: "worker body length scale"}
+  speed_sprint_mps: {value: 0.1, unit: m/s, source: src_ant_eciton_swarm, confidence: low, note: "raid-front advance up to 20 m/h at colony scale; individual scurrying faster - 0.1 m/s modeled travel; from the standard 300 m ring ants effectively never arrive (use small spawn radius / defenders)"}
+  footprint_m2:   {value: 0.00005, unit: m2, source: null, confidence: low, note: "~12 mm x 4 mm worker"}
+  radius_m:       {value: 0.005, unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 0.0002, unit: m2, source: null, confidence: low, note: ""}
+  morale_resolve: {value: 0.1,   unit: 0-1,  source: null, confidence: low, note: "workers are expendable; swarm raids press on (colony 150k-700k workers)"}
+  p_hit_base:     {value: 0.25,  unit: "-",  source: null, confidence: low, note: "tiny attacker vs large moving target (modeled)"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: ""}
+  climb_factor:   {value: 1.0,   unit: "-",  source: null, confidence: med, note: "climbs prey surface like rats, far denser packing"}
+  ring_layers:    {value: 3,     unit: "-",  source: null, confidence: low, note: "swarm front layers over target surface"}
+flags: {can_climb: true, can_fly: false}
+abilities: [{type: melee}]

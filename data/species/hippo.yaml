@@ -1,0 +1,21 @@
+slug: hippo
+name: Hippopotamus
+category: mammal
+icon: hippo
+stats:
+  mass_kg:        {value: 1500,  unit: kg,   source: src_hippo_hutchinson2024, confidence: med, note: "adult bull mean ~1.48 t (cows ~1.37 t); large males to 2.66 t"}
+  hp:             {value: 1800,  unit: hp,   source: null, confidence: low, note: "modeled; thick skin + mass"}
+  flat_armor:     {value: 8,     unit: hp,   source: null, confidence: low, note: "skin ~5 cm thick proxy"}
+  pct_reduction:  {value: 0.30,  unit: "-",  source: null, confidence: low, note: "barrel torso + thick hide proxy"}
+  damage_per_hit: {value: 110,   unit: hp,   source: null, confidence: low, note: "modeled tusk bite/charge trauma; popular '3x lion bite' claims are unmeasured secondary figures - not used quantitatively; conversion confidence low"}
+  attack_rate:    {value: 0.3,   unit: hz,   source: null, confidence: low, note: "gape bites per second in contact"}
+  reach_m:        {value: 1.2,   unit: m,    source: null, confidence: low, note: "180-degree gape + tusk reach"}
+  speed_sprint_mps: {value: 8.0, unit: m/s, source: src_hippo_hutchinson2024, confidence: med, note: "land trot to ~30 km/h reported (8.3 m/s); top-speed airborne phase measured by Hutchinson & Pringle 2024"}
+  footprint_m2:   {value: 6.0,   unit: m2,   source: null, confidence: low, note: "body ~3.5 m long"}
+  radius_m:       {value: 1.4,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 20,   unit: m2,   source: null, confidence: low, note: "climbable area"}
+  morale_resolve: {value: 0.6,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.5,   unit: "-",  source: null, confidence: low, note: ""}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: "single gape bite"}
+flags: {can_climb: false, can_fly: false}
+abilities: [{type: melee}]

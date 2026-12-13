@@ -60,9 +60,10 @@ divergences in `docs/calibration.md`) → Sprint 8 Sweeps/Formats (done:
 sweep UI/API, Builder, FFA + allied toggle, caveats Info Panel) →
 Sprint 9 Polish & Release (done — **v1.0.0 tagged**). Post-v1: calibration
 levers done (`tier-a-0.3.0`, 13/15 PASS); R2 research done (remaining
-species sourced; wolf-damage conversion is the top R2b question). See roadmap
+species sourced; wolf-damage conversion is the top R2b question); roster
+expansion done (tiger/elephant/hippo/python/ants, suite 19 cases).
+Clean-VM test is deferred to the user. See roadmap
 Status for detail. Repo:
-See roadmap Status for detail. Repo:
 https://github.com/jamesdileva/beastmatch
 
 ## Commands

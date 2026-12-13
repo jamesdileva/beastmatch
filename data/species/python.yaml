@@ -1,0 +1,23 @@
+slug: python
+name: Reticulated Python
+category: reptile
+icon: python
+stats:
+  mass_kg:        {value: 75,    unit: kg,   source: src_python_adw, confidence: med, note: "large adult female; wild range 1-75 kg (Sumatra study), females to ~90 kg, captive giants higher"}
+  hp:             {value: 180,   unit: hp,   source: null, confidence: low, note: "modeled; muscular body, no armor"}
+  flat_armor:     {value: 1,     unit: hp,   source: null, confidence: low, note: "scales proxy"}
+  pct_reduction:  {value: 0.05,  unit: "-",  source: null, confidence: low, note: ""}
+  damage_per_hit: {value: 30,    unit: hp,   source: src_python_sandiegozoo, confidence: low, note: "constriction suffocation (coils tighten on exhale; prey killed in minutes) modeled as damage/sec proxy via melee; grapple ability has no separate Tier A effect yet; conversion confidence low"}
+  attack_rate:    {value: 0.25,  unit: hz,   source: null, confidence: low, note: "coil-squeeze attempts per second while wrapped"}
+  reach_m:        {value: 1.5,   unit: m,    source: null, confidence: low, note: "strike + coil reach for a ~6 m snake"}
+  speed_sprint_mps: {value: 0.5, unit: m/s, source: src_python_sandiegozoo, confidence: med, note: "travel ~1 mph (1.6 km/h) rectilinear on open ground per San Diego Zoo; strike itself is fast but travel is slow - ambush model"}
+  footprint_m2:   {value: 1.2,   unit: m2,   source: null, confidence: low, note: "coiled body footprint"}
+  radius_m:       {value: 0.5,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 1.6,  unit: m2,   source: null, confidence: low, note: ""}
+  morale_resolve: {value: 0.5,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.5,   unit: "-",  source: null, confidence: low, note: "ambush strike + wrap"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: med, note: "single prey constricted"}
+flags: {can_climb: true, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: grapple}

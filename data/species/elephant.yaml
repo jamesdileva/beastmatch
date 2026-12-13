@@ -1,0 +1,23 @@
+slug: elephant
+name: African Elephant
+category: mammal
+icon: elephant
+stats:
+  mass_kg:        {value: 5000,  unit: kg,   source: src_elephant_adw, confidence: med, note: "savanna bull average ~5000 kg; males 4500-6100 kg per Animal Diversity Web"}
+  hp:             {value: 3500,  unit: hp,   source: null, confidence: low, note: "modeled durability scaled to mass/thick hide; conversion confidence low"}
+  flat_armor:     {value: 10,    unit: hp,   source: null, confidence: low, note: "thick skin (several cm) proxy"}
+  pct_reduction:  {value: 0.20,  unit: "-",  source: null, confidence: low, note: "massive frame proxy"}
+  damage_per_hit: {value: 120,   unit: hp,   source: null, confidence: low, note: "modeled tusk/trample/stomp charge trauma; no bite-force analogue - conversion confidence low"}
+  attack_rate:    {value: 0.25,  unit: hz,   source: null, confidence: low, note: "charging strikes/stomps per second in contact"}
+  reach_m:        {value: 2.5,   unit: m,    source: null, confidence: low, note: "tusk/trunk reach"}
+  speed_sprint_mps: {value: 7.0, unit: m/s, source: src_elephant_adw, confidence: med, note: "up to 24 km/h running gait per ADW (6.7 m/s); short charges quoted to 35-40 km/h not used"}
+  footprint_m2:   {value: 9.0,   unit: m2,   source: null, confidence: low, note: "body ~5-6 m long"}
+  radius_m:       {value: 1.8,   unit: m,    source: null, confidence: low, note: ""}
+  surface_area_m2: {value: 28,   unit: m2,   source: null, confidence: low, note: "climbable area - thousands of rats/ants can swarm"}
+  morale_resolve: {value: 0.7,   unit: 0-1,  source: null, confidence: low, note: "assumption"}
+  p_hit_base:     {value: 0.5,   unit: "-",  source: null, confidence: low, note: "charging mass makes contact hard to avoid"}
+  targets_per_hit: {value: 1,    unit: "-",  source: null, confidence: low, note: "overridden by sweep below"}
+flags: {can_climb: false, can_fly: false}
+abilities:
+  - {type: melee}
+  - {type: sweep, targets_per_hit: 3}

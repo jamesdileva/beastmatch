@@ -119,3 +119,47 @@ sources:
     citation: "Brass Fetcher ballistic testing summary tables (308 Winchester)."
     url: "https://brassfetcher.com/Ballistic%20Gelatin%20Tests/308%20Win%2010%20Percent%20Ballistic%20Gelatin.html"
     notes: "150-165 gr .308 loads at ~2800-2930 fps penetrated 16.5-18.3 inches in 10% ballistic gelatin (FBI-style soft-tissue simulant). Supports retaining hunter damage=55 catastrophic-rifle-wound band; conversion to game HP remains modeled."
+
+  # ---- Roster expansion additions (post-v1 item 4) ----
+
+  - id: src_tiger_mass_speed
+    title: "Siberian tiger — species account (mass and speed summaries)"
+    citation: "Species account summarising Wilson et al. field weight analyses and sprint ranges (accessed 2026-12-13)."
+    url: "https://en.wikipedia.org/wiki/Siberian_tiger"
+    notes: "Contemporary wild adult male Siberian tigers average ~176 kg (historical avg 215 kg, 1980s range 180-306 kg); short-burst running reported ~49-65 km/h. Our tiger (200 kg, 16 m/s) is a large male at the burst range. Bite force comes from src_carnivore_bite_rozycka2024 (tiger CBF 3375 N / MBF 4172 N)."
+
+  - id: src_elephant_adw
+    title: "Loxodonta africana (African bush elephant) — Animal Diversity Web"
+    citation: "Howard M. Animal Diversity Web, University of Michigan."
+    url: "https://animaldiversity.org/accounts/Loxodonta%5Fafricana/"
+    notes: "Males 4500-6100 kg, females 2000-3500 kg, shoulder 3.2-4 m (males); usual pace 6 km/h, speeds up to 24 km/h when running. Our bull (5000 kg, 7 m/s=25.2 km/h) sits at the measured running top. Damage (tusk/trample) is modeled - no bite-force analogue exists."
+
+  - id: src_hippo_hutchinson2024
+    title: "Footfall patterns and stride parameters of Common hippopotamus on land"
+    citation: "Hutchinson J.R., Pringle E.V. (2024). PeerJ 12: e17675 (PMC11227274); mass means summarised in the species account."
+    url: "https://en.wikipedia.org/wiki/Hippopotamus"
+    notes: "Adult mean mass ~1.48 t bulls / 1.37 t cows (large males to 2.66 t); land speeds reported to 30 km/h (unconfirmed) with an airborne phase at full trot measured by Hutchinson & Pringle. Our 1500 kg / 8 m/s are in-range. Popular bite claims ('3x lion', 1800 PSI) are unmeasured secondary figures - not used quantitatively."
+
+  - id: src_python_adw
+    title: "Python reticulatus (Reticulated Python) — Animal Diversity Web"
+    citation: "Brown C. Animal Diversity Web, University of Michigan."
+    url: "https://animaldiversity.org/accounts/Python_reticulatus/"
+    notes: "ADW lists average mass 150 kg / length 4.78 m skewed by large records; a 1,000+ specimen Sumatra study found wild weights 1-75 kg, females to ~90 kg. Our representative large female (75 kg, ~6 m) follows the wild-study upper range. Constriction suffocates prey in minutes."
+
+  - id: src_python_sandiegozoo
+    title: "Python — San Diego Zoo animal facts"
+    citation: "San Diego Zoo Wildlife Alliance, python species page."
+    url: "https://animals.sandiegozoo.org/animals/python"
+    notes: "Pythons move ~1 mph (1.6 km/h) by rectilinear progression on open ground; kill by wrapping and suffocating (tightening on each exhale), not crushing bones. Basis for python speed 0.5 m/s (travel) and constriction damage proxy."
+
+  - id: src_ant_eciton_adw
+    title: "Eciton burchellii — Animal Diversity Web"
+    citation: "Diamond S. Animal Diversity Web, University of Michigan."
+    url: "https://animaldiversity.org/accounts/Eciton_burchellii/"
+    notes: "Polymorphic workers 3-12 mm with falcate mandibles, tarsal hooks for living bridges/bivouacs, well-developed sting. Our worker stats are scaled from the soldier end of this range."
+
+  - id: src_ant_eciton_swarm
+    title: "The Ants, Chapter 16: swarm raids (Eciton burchellii colony biology)"
+    citation: "Holldobler B., Wilson E.O. The Ants (1990), ch.16; AntWiki mirror."
+    url: "https://antwiki.org/wiki/The_Ants_Chapter_16"
+    notes: "Colonies hold 150,000-700,000 workers; swarm raids form a broad front moving as a mass, with the raid front advancing up to ~20 m/h at colony scale. Ants are Tier-A-only at realistic counts (Tier B agent counts/speeds make 100k-scale raids impractical headless); spawn radius must be small for ant attackers to arrive within the time cap."
