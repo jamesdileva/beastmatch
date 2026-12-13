@@ -79,6 +79,10 @@
   {/if}
 </div>
 
+{#if !run}
+  <div class="card"><p class="muted">No calibration runs yet. Run the quick suite above to compare Tier A against Tier B.</p></div>
+{/if}
+
 {#if results}
   <div class="card">
     <div class="stat-grid">

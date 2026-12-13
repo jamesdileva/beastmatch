@@ -132,6 +132,10 @@
   </div>
 {/if}
 
+{#if species.length === 0}
+  <div class="card"><p class="muted">Loading species for this profile…</p></div>
+{/if}
+
 {#each species as sp}
   <div class="card">
     <h2 style="text-transform: capitalize">{sp.name} <span class="muted">({sp.slug})</span></h2>

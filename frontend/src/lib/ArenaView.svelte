@@ -309,10 +309,20 @@
       }
     };
     raf = requestAnimationFrame(draw);
+    window.addEventListener("keydown", onArenaKey);
   });
+
+  function onArenaKey(e: KeyboardEvent) {
+    if (e.code !== "Space") return;
+    const tag = (e.target as HTMLElement | null)?.tagName ?? "";
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    e.preventDefault();
+    togglePlay();
+  }
 
   onDestroy(() => {
     cancelAnimationFrame(raf);
+    window.removeEventListener("keydown", onArenaKey);
     ws?.close();
   });
 </script>

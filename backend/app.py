@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 
 from backend import services
 from backend.arena import ArenaSession
-from backend.db import BatchRow, CalibrationRunRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, SweepRow, get_schema_version, init_database
+from backend.db import BatchRow, CalibrationRunRow, ReplayRow, RunRow, ScenarioRow, SolverJobRow, SweepRow, default_db_path, get_schema_version, init_database
+from backend.logging_config import configure_logging
 from backend.jobs import JobManager, create_scenario_row, resolved_species_map
 from backend.schemas import (
     BatchCreate,
@@ -39,7 +40,7 @@ from backend.schemas import (
     StatEdit,
 )
 from backend.seed import seed_database
-from beastmatch import ENGINE_VERSION
+from beastmatch import ENGINE_VERSION, __version__ as APP_VERSION
 from beastmatch.solver import MEME_COUNTS
 
 FORMATS = [
@@ -61,7 +62,9 @@ def _profile_out(row) -> dict:
 
 
 def create_app(db_path: str | Path | None = None) -> FastAPI:
-    engine, session_factory = init_database(db_path)
+    resolved_db_path = Path(db_path) if db_path else default_db_path()
+    log_path = configure_logging(resolved_db_path)
+    engine, session_factory = init_database(resolved_db_path)
     with session_factory() as session:
         seed_database(session)
         # Jobs interrupted by a server restart can never finish: mark them cancelled.
@@ -73,9 +76,20 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             )
         session.commit()
 
-    app = FastAPI(title="Beastmatch", version=ENGINE_VERSION)
+    app = FastAPI(title="Beastmatch", version=APP_VERSION)
     app.state.engine = engine
     app.state.session_factory = session_factory
+    app.state.db_path = resolved_db_path
+    app.state.log_path = log_path
+
+    import logging as _logging
+
+    _logger = _logging.getLogger(__name__)
+
+    @app.exception_handler(Exception)
+    async def _unhandled_exception_handler(request: Request, exc: Exception):
+        _logger.exception("unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"error": "internal server error", "detail": str(exc)})
     app.state.job_manager = JobManager(session_factory)
     job_manager: JobManager = app.state.job_manager
 
@@ -100,6 +114,17 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/health")
     def health():
         return {"status": "ok", "engine_version": ENGINE_VERSION, "schema_version": get_schema_version(engine)}
+
+    @app.get("/api/settings")
+    def settings():
+        return {
+            "app_version": APP_VERSION,
+            "engine_version": ENGINE_VERSION,
+            "schema_version": get_schema_version(engine),
+            "db_path": str(resolved_db_path),
+            "data_dir": str(resolved_db_path.parent),
+            "log_path": str(log_path),
+        }
 
     @app.get("/api/species")
     def list_species(profile_id: int | None = None, session: Session = Depends(get_session)):

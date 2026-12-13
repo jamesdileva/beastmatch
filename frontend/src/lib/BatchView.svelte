@@ -14,6 +14,7 @@
     pct,
     subscribeJob,
   } from "./api";
+  import { chartGrid, chartInk, chartMuted } from "./theme";
   import type { Batch, CalibrationRow, Profile, RunRow, ScenarioPayload, SpeciesDef } from "./types";
 
   export let batchId: number;
@@ -96,16 +97,16 @@
     }
     chart.setOption({
       backgroundColor: "transparent",
-      textStyle: { color: "#e8eaf0" },
+      textStyle: { color: chartInk() },
       tooltip: {},
       grid: { left: 50, right: 16, top: 24, bottom: 44 },
       xAxis: {
         type: "category",
         name: "your survival (s)",
         data: counts.map((_, i) => `${Math.round(i * width)}`),
-        axisLabel: { color: "#9aa3b2" },
+        axisLabel: { color: chartMuted() },
       },
-      yAxis: { type: "value", name: "runs", axisLabel: { color: "#9aa3b2" }, splitLine: { lineStyle: { color: "#333948" } } },
+      yAxis: { type: "value", name: "runs", axisLabel: { color: chartMuted() }, splitLine: { lineStyle: { color: chartGrid() } } },
       series: [{ type: "bar", data: counts, itemStyle: { color: "#e8b34b" } }],
     });
   }
@@ -113,6 +114,70 @@
   async function doCancel() {
     await cancelBatch(batchId);
     await load();
+  }
+
+  function downloadChartPng() {
+    if (!chart || !batch) return;
+    const a = document.createElement("a");
+    a.href = chart.getDataURL({
+      type: "png",
+      pixelRatio: 2,
+      backgroundColor: document.documentElement.dataset.theme === "light" ? "#ffffff" : "#12141a",
+    });
+    a.download = `batch-${batch.id}-survival.png`;
+    a.click();
+  }
+
+  function downloadResultCard() {
+    if (!batch?.summary) return;
+    const c = document.createElement("canvas");
+    c.width = 1200;
+    c.height = 630;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    const s = batch.summary;
+    const batchIdNow = batch.id;
+    ctx.fillStyle = "#12141a";
+    ctx.fillRect(0, 0, 1200, 630);
+    ctx.fillStyle = "#e8b34b";
+    ctx.fillRect(0, 0, 1200, 10);
+    ctx.fillStyle = "#e8eaf0";
+    ctx.font = "600 44px Segoe UI, sans-serif";
+    ctx.fillText("Beastmatch — who wins?", 60, 90);
+    ctx.font = "400 30px Segoe UI, sans-serif";
+    ctx.fillStyle = "#9aa3b2";
+    ctx.fillText(batch.scenario_name ?? batch.scenario_format ?? `Batch #${batch.id}`, 60, 145);
+    ctx.fillStyle = "#e8eaf0";
+    ctx.font = "700 130px Segoe UI, sans-serif";
+    ctx.fillText(pct(s.defender_win_rate), 60, 300);
+    ctx.font = "400 34px Segoe UI, sans-serif";
+    ctx.fillStyle = "#9aa3b2";
+    ctx.fillText(`defenders win · 95% CI ${pct(s.defender_win_ci[0])} – ${pct(s.defender_win_ci[1])}`, 60, 355);
+    // win-share bar
+    const barW = 1080;
+    const winFrac = Math.min(1, Math.max(0, s.defender_win_rate));
+    ctx.fillStyle = "#e05d5d";
+    ctx.fillRect(60, 400, barW, 36);
+    ctx.fillStyle = "#58c472";
+    ctx.fillRect(60, 400, barW * winFrac, 36);
+    ctx.font = "400 28px Segoe UI, sans-serif";
+    ctx.fillStyle = "#9aa3b2";
+    ctx.fillText(
+      `n=${s.n_runs} · seed ${batch.base_seed} · profile ${profileName} · engine ${batch.engine_version}`,
+      60,
+      490,
+    );
+    ctx.font = "400 24px Segoe UI, sans-serif";
+    ctx.fillText("Conditional on stat profile + Tier A model — not biological truth.", 60, 560);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `beastmatch-batch-${batchIdNow}-result-card.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }, "image/png");
   }
 
   let watchBusy = false;
@@ -199,6 +264,8 @@
       {#if onOpenArena}
         <button class="primary" disabled={watchBusy} on:click={watchArena}>▶ Watch in Tier B arena</button>
       {/if}
+      <button disabled={!chart} on:click={downloadChartPng}>⬇ Survival PNG</button>
+      <button disabled={!batch.summary} on:click={downloadResultCard}>⬇ Result card PNG</button>
       <a href={batchExportURL(batch.id, "json")} target="_blank" rel="noreferrer">Export JSON</a>
       ·
       <a href={batchExportURL(batch.id, "csv")} target="_blank" rel="noreferrer">Export runs CSV</a>

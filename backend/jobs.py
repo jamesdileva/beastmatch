@@ -9,8 +9,8 @@ results (runs + summary) are persisted on completion or cancellation.
 from __future__ import annotations
 
 import json
+import logging
 import threading
-import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -24,6 +24,8 @@ from beastmatch.config import ScenarioConfig
 from beastmatch.runner import BatchCancelled, auto_workers, run_batch_parallel
 from beastmatch.solver import solve_meme
 from beastmatch.species import resolve_species
+
+logger = logging.getLogger(__name__)
 
 
 def _now() -> str:
@@ -158,7 +160,7 @@ class JobManager:
             state.done = len(exc.partial_results)
             state.error = str(exc)
         except Exception as exc:  # surfaced via status/SSE, and logged server-side
-            traceback.print_exc()
+            logger.exception("background job failed")
             try:
                 batch = session.get(BatchRow, batch_id)
                 if batch is not None:
@@ -244,7 +246,7 @@ class JobManager:
             state.status = "done"
             state.done = state.total
         except Exception as exc:
-            traceback.print_exc()
+            logger.exception("background job failed")
             try:
                 job = session.get(SolverJobRow, solver_id)
                 if job is not None:
@@ -305,7 +307,7 @@ class JobManager:
             state.status = "done"
             state.done = state.total
         except Exception as exc:
-            traceback.print_exc()
+            logger.exception("background job failed")
             try:
                 row = session.get(CalibrationRunRow, run_id)
                 if row is not None:
@@ -371,7 +373,7 @@ class JobManager:
             state.status = "done"
             state.done = state.total
         except Exception as exc:
-            traceback.print_exc()
+            logger.exception("background job failed")
             try:
                 row = session.get(SweepRow, sweep_id)
                 if row is not None:

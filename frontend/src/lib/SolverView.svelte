@@ -3,6 +3,8 @@
   import { onDestroy, onMount } from "svelte";
   import BatchView from "./BatchView.svelte";
   import { buildMemeConfig } from "./scenario";
+  import { chartInk, chartMuted } from "./theme";
+  import { getRunDefaults } from "./settings";
   import {
     createBatch,
     createReplay,
@@ -25,13 +27,14 @@
   let selected: string[] = [];
   let profiles: Profile[] = [];
   let profileId: number | null = null;
-  let preset = "meme_canon";
-  let targeting = "nearest";
+  const runDefaults = getRunDefaults();
+  let preset = runDefaults.defaultPreset;
+  let targeting = runDefaults.defaultTargeting;
   let ratOverrideOn = false;
   let ratAggression = 1;
   let attackersAllied = true;
-  let nRuns = 200;
-  let seed = 42;
+  let nRuns = runDefaults.defaultRuns;
+  let seed = runDefaults.defaultSeed;
   let error = "";
   let busy = false;
   let pairProgress: { done: number; total: number } | null = null;
@@ -133,6 +136,18 @@
     }
   }
 
+  function downloadHeatmapPng() {
+    if (!heatChart) return;
+    const a = document.createElement("a");
+    a.href = heatChart.getDataURL({
+      type: "png",
+      pixelRatio: 2,
+      backgroundColor: document.documentElement.dataset.theme === "light" ? "#ffffff" : "#12141a",
+    });
+    a.download = "meme-solver-heatmap.png";
+    a.click();
+  }
+
   function renderHeatmap() {
     if (!heatEl || !rankings) return;
     heatChart ??= echarts.init(heatEl);
@@ -159,11 +174,11 @@
     }
     heatChart.setOption({
       backgroundColor: "transparent",
-      textStyle: { color: "#e8eaf0" },
+      textStyle: { color: chartInk() },
       tooltip: { formatter: (p: any) => `${p.data.label}: ${p.value[2]}% — click to open batch` },
       grid: { left: 70, right: 24, top: 36, bottom: 70 },
-      xAxis: { type: "category", data: speciesOrder, splitArea: { show: true }, axisLabel: { color: "#9aa3b2", rotate: 35 } },
-      yAxis: { type: "category", data: speciesOrder, splitArea: { show: true }, axisLabel: { color: "#9aa3b2" } },
+      xAxis: { type: "category", data: speciesOrder, splitArea: { show: true }, axisLabel: { color: chartMuted(), rotate: 35 } },
+      yAxis: { type: "category", data: speciesOrder, splitArea: { show: true }, axisLabel: { color: chartMuted() } },
       visualMap: {
         min: 0,
         max: 100,
@@ -172,7 +187,7 @@
         left: "center",
         bottom: 0,
         inRange: { color: ["#e05d5d", "#e8b34b", "#58c472"] },
-        textStyle: { color: "#9aa3b2" },
+        textStyle: { color: chartMuted() },
       },
       series: [{ type: "heatmap", data, label: { show: false }, emphasis: { itemStyle: { shadowBlur: 8 } } }],
     });
@@ -278,6 +293,7 @@
 {#if rankings}
   <div class="card">
     <h2>All 36 pairs — ranking (click a row or heatmap cell for its batch)</h2>
+    <button disabled={!heatChart} on:click={downloadHeatmapPng} style="margin-bottom:0.6rem">⬇ Heatmap PNG</button>
     <div bind:this={heatEl} style="width:100%;height:440px" />
     <table>
       <thead><tr><th>#</th><th>Defenders</th><th>Win %</th><th>95% CI</th><th>You survive avg</th><th>Outcomes</th></tr></thead>

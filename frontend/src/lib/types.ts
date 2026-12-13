@@ -147,6 +147,15 @@ export interface SweepPayload {
   finished_at: string | null;
 }
 
+export interface ServerSettings {
+  app_version: string;
+  engine_version: string;
+  schema_version: number;
+  db_path: string;
+  data_dir: string;
+  log_path: string;
+}
+
 export interface Replay {
   id: number;
   scenario_id: number | null;

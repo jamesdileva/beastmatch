@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { createBatch, createReplay, listProfiles, memeCounts } from "./api";
   import { build1v1Config, buildMemeConfig } from "./scenario";
+  import { getRunDefaults } from "./settings";
   import type { Profile } from "./types";
 
   export let onOpenBatch: (id: number) => void;
@@ -16,11 +17,12 @@
   let profileId: number | null = null;
   type FormatTab = "meme" | "1v1" | "teams" | "ffa";
   let formatTab: FormatTab = "teams";
-  let preset = "meme_canon";
-  let targeting = "nearest";
+  const runDefaults = getRunDefaults();
+  let preset = runDefaults.defaultPreset;
+  let targeting = runDefaults.defaultTargeting;
   let allied = true;
-  let nRuns = 200;
-  let seed = 42;
+  let nRuns = runDefaults.defaultRuns;
+  let seed = runDefaults.defaultSeed;
   let busy = false;
   let error = "";
 

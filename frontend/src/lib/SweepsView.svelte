@@ -3,6 +3,7 @@
   import { onDestroy, onMount } from "svelte";
   import { getSweep, listProfiles, memeCounts, startSweep } from "./api";
   import { build1v1Config, buildMemeConfig } from "./scenario";
+  import { chartGrid, chartInk, chartMuted } from "./theme";
   import type { Profile, SweepPayload } from "./types";
 
   export let onOpenInfo: (() => void) | undefined = undefined;
@@ -93,12 +94,12 @@
     const hi = points.map((p) => Math.round(p.ci_high * 1000) / 10);
     chart.setOption({
       backgroundColor: "transparent",
-      textStyle: { color: "#e8eaf0" },
+      textStyle: { color: chartInk() },
       tooltip: { trigger: "axis" },
-      legend: { textStyle: { color: "#9aa3b2" } },
+      legend: { textStyle: { color: chartMuted() } },
       grid: { left: 54, right: 18, top: 34, bottom: 44 },
-      xAxis: { type: "category", name: xKey, data: xs, axisLabel: { color: "#9aa3b2" } },
-      yAxis: { type: "value", name: "win %", min: 0, max: 100, axisLabel: { color: "#9aa3b2" }, splitLine: { lineStyle: { color: "#333948" } } },
+      xAxis: { type: "category", name: xKey, data: xs, axisLabel: { color: chartMuted() } },
+      yAxis: { type: "value", name: "win %", min: 0, max: 100, axisLabel: { color: chartMuted() }, splitLine: { lineStyle: { color: chartGrid() } } },
       series: [
         { name: "win %", type: "line", data: ys, smooth: true, itemStyle: { color: "#e8b34b" }, lineStyle: { width: 2.5 } },
         { name: "CI low", type: "line", data: lo, symbol: "none", lineStyle: { color: "#4f9dde", type: "dashed" }, itemStyle: { color: "#4f9dde" } },
@@ -113,17 +114,17 @@
     const rows = [...(active.results.rows ?? [])].reverse();
     tornadoChart.setOption({
       backgroundColor: "transparent",
-      textStyle: { color: "#e8eaf0" },
+      textStyle: { color: chartInk() },
       tooltip: {},
       grid: { left: 190, right: 70, top: 16, bottom: 36 },
-      xAxis: { type: "value", name: "swing (pp)", axisLabel: { color: "#9aa3b2" }, splitLine: { lineStyle: { color: "#333948" } } },
-      yAxis: { type: "category", data: rows.map((r: any) => `${r.species}.${r.stat}`), axisLabel: { color: "#e8eaf0" } },
+      xAxis: { type: "value", name: "swing (pp)", axisLabel: { color: chartMuted() }, splitLine: { lineStyle: { color: chartGrid() } } },
+      yAxis: { type: "category", data: rows.map((r: any) => `${r.species}.${r.stat}`), axisLabel: { color: chartInk() } },
       series: [
         {
           type: "bar",
           data: rows.map((r: any) => Math.round(r.swing * 1000) / 10),
           itemStyle: { color: "#e8b34b" },
-          label: { show: true, position: "right", color: "#e8eaf0", formatter: (p: any) => `${p.value}pp` },
+          label: { show: true, position: "right", color: chartInk(), formatter: (p: any) => `${p.value}pp` },
         },
       ],
     });

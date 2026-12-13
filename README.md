@@ -170,6 +170,19 @@ Tier B (queueing caps engaged strength; sweep kills feed one wolf at a
 time) but lose in Tier A (perfect pooled focus-fire) — and how to read
 every result responsibly.
 
+**Sprint 9 Polish & Release — v1.0.0:** dark/light theme (header toggle,
+persisted), keyboard shortcuts (`1`–`6` views, `?` caveats, `Esc`, `Space`
+play/pause in arena), Settings view (data dir, DB/log paths and versions
+from `GET /api/settings`; persisted run defaults used by Solver/Builder),
+rotating file logging at `<data_dir>/logs/beastmatch.log` with an
+unhandled-error handler, PNG export for survival/heatmap charts and a
+shareable result-card PNG from batch results. Packaged build:
+`npm --prefix frontend run build` then
+`python -m PyInstaller packaging/beastmatch.spec` →
+`dist/beastmatch/beastmatch.exe` (verified from an isolated copy outside
+the repo with a stripped environment; a true clean-VM test is still
+recommended before wider distribution — see `spike-results.md`).
+
 ## Model notes (v0.1 simplifications)
 
 - Results are **conditional on the stat blocks and model**, not biological truth.

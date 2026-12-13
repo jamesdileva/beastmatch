@@ -1,3 +1,17 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --panel: #ffffff;
+  --panel-2: #eef1f6;
+  --text: #1c2433;
+  --muted: #5a6577;
+  --accent: #9a6d0d;
+  --accent-2: #2563a8;
+  --good: #2e7d46;
+  --bad: #c23b3b;
+  --border: #ccd4e0;
+}
+
 :root {
   color-scheme: dark;
   --bg: #12141a;

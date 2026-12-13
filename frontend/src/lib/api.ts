@@ -7,6 +7,7 @@ import type {
   RunRow,
   ScenarioPayload,
   SolverPayload,
+  ServerSettings,
   SpeciesDef,
   SweepPayload,
 } from "./types";
@@ -26,6 +27,8 @@ async function sendJSON<T>(method: string, path: string, body?: unknown): Promis
   if (!res.ok) throw new Error(`${res.status} ${path}: ${await res.text()}`);
   return (await res.json()) as T;
 }
+
+export const getServerSettings = () => getJSON<ServerSettings>("/api/settings");
 
 export const listSpecies = (profileId?: number) =>
   getJSON<SpeciesDef[]>(`/api/species${profileId ? `?profile_id=${profileId}` : ""}`);
