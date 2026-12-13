@@ -48,6 +48,37 @@ and nothing moves the four big divergences. **Defaults were not changed**
 (no `ENGINE_VERSION` bump; golden seeds unaffected). The knobs remain
 available per-scenario for future calibration rounds.
 
+## Post-v1 lever fit — ADOPTED (tier-a-0.3.0)
+
+Three new Tier A levers were added (`screening_factor`,
+`aerial_targetability`, `allocation_concentration`) and a second fit
+search run (9 candidates, n=50/case scored vs the same Tier B results):
+
+| Params | Mean \|Δ\| | Max \|Δ\| |
+|--------|-----------:|----------:|
+| baseline (pre-lever defaults) | 23.7pp | 98pp |
+| screening 0.5 / 0.8 | 25.7 / 26.5pp | 98–100pp |
+| aerial 0.1 / 0.5 | 18.1 / 23.2pp | 98pp |
+| allocation γ=0.5 / γ=2.0 | 13.5 / 26.8pp | 98–100pp |
+| **γ=0.5 + aerial 0.1** | **7.6pp** | 98pp |
+
+Pre-set adoption criteria (≥15% relative mean improvement, max not worse)
+were clearly met by `{allocation_concentration: 0.5,
+aerial_targetability: 0.1}` — per-case it fixes lion-vs-hawk (90→2pp)
+and both rat-defender meme cases (58/96→0pp). **Adopted as defaults**,
+`ENGINE_VERSION` bumped to `tier-a-0.3.0`, golden seed re-pinned.
+Screening was rejected: it moves meme cases *away* from Tier B
+(defenders intercepting makes Tier A even more optimistic than Tier B).
+
+Post-adoption suite (n=100/20, seed 42, `calibration-results.json`):
+**13/15 PASS, mean |Δ| 7.1pp, max 95pp**. Remaining drifts are the
+single-cohort pack cases (lion×4 vs wolves −95pp, gorilla×5 vs wolves
+−8pp) — allocation levers cannot fix within-cohort focus-fire vs
+spatial dispersion. Consequence: under calibrated defaults the meme
+solver is flat — all 36 pairs at 0% defender wins, ranked by your
+survival time (rat pairs longest, ~29–34s). That matches Tier B on
+every sampled meme pair.
+
 ## Residual divergences (justified exceptions)
 
 1. **lion×4 vs wolf×15 (−95pp).** Tier A lets all 15 wolves apply
@@ -89,3 +120,8 @@ calibration signal for Sprint 8+ work.
 - Next calibration levers (not fitted here): a Tier A screening factor
   (defenders intercept before "you"), aerial targetability duty model,
   and target-allocation dispersion. Revisit after Sprint 8 formats.
+- **Post-v1 update:** aerial targetability and allocation dispersion
+  were fitted and adopted (above); screening was fitted and rejected.
+  The remaining structural gap is pack focus-fire vs spatial dispersion
+  (lion/gorilla vs wolves), which needs a within-cohort dispersion model,
+  not a scalar knob.

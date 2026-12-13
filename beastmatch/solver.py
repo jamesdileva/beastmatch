@@ -217,7 +217,7 @@ def solve_meme(
             if on_pair_complete:
                 on_pair_complete(pair, cfg, pair_results, summary)
 
-    rows.sort(key=lambda r: (-r["win_rate"], r["defenders"]))
+    rows.sort(key=lambda r: (-r["win_rate"], -(r["you_survival_mean_s"] or 0.0), r["defenders"]))
     for rank, row in enumerate(rows, start=1):
         row["rank"] = rank
     return rows

@@ -29,7 +29,7 @@
       <section>
         <h3>How Tier A decides fights (the fast engine)</h3>
         <ul>
-          <li>Animals are <strong>cohorts</strong>, not individuals. Each tick, attackers arriving at the centre split their strength across targets in proportion to target surface area, capped by <strong>engagement slots</strong>: climbers pack by surface area (hundreds of rats on one gorilla), ground attackers by ring perimeter (only ~14 wolves around one lion), fliers by aerial lanes.</li>
+          <li>Animals are <strong>cohorts</strong>, not individuals. Each tick, attackers arriving at the centre split their strength across targets by surface area with a dispersion exponent (√ weights — attackers spread attention more evenly than raw size suggests, including onto you), capped by <strong>engagement slots</strong>: climbers pack by surface area (hundreds of rats on one gorilla), ground attackers by ring perimeter (only ~14 wolves around one lion), fliers by aerial lanes.</li>
           <li>Damage is <strong>pooled focus-fire</strong>: hits accumulate on the current front victim, kills are capped at hits × targets-per-hit, and overflow damage is wasted (one lion can't delete 1,000 rats with spillover).</li>
           <li>Attackers <strong>arrive by distance ÷ speed</strong> — hawks in ~12s, rats in ~86s from the standard 300 m ring.</li>
           <li><strong>No screening:</strong> once attackers reach the centre they hit you in proportion to your surface area. Your defenders do not body-block you in Tier A.</li>
@@ -59,10 +59,10 @@
       <section>
         <h3>Known divergences (from Sprint 7 calibration)</h3>
         <ul>
-          <li><strong>Rat-defender meme pairs:</strong> Tier A says 57–93%, Tier B says 0% — you die early to arriving hawks/lions while 10k defender rats are still queued in their own pile (96%+ alive when you fall). Tier A rat-defence numbers are optimistic.</li>
-          <li><strong>Aerial vs ground apex:</strong> Tier A lets lions kill hawks readily; Tier B hawks mostly harass from safety and win long fights.</li>
-          <li><strong>Pack focus-fire:</strong> Tier A concentrates perfectly; Tier B disperses spatially (see lions/wolves above).</li>
-          <li>Everything else in the suite — swarm attacks, non-rat meme pairs, ranged-vs-pack — agrees within ±5pp. The Calibration tab has the full table, and batch pages show a drift badge when a scenario matches a suite case.</li>
+          <li><strong>Rat-defender meme pairs (calibrated post-v1):</strong> originally Tier A said 57–93% vs Tier B 0% (you die early while defender rats are still queued in their own pile). Fitted allocation dispersion brought Tier A to ~0% too — under calibrated defaults every meme pair loses; survival time (rat pairs longest) is what differentiates them.</li>
+          <li><strong>Aerial vs ground apex (calibrated post-v1):</strong> a fitted aerial-targetability factor now matches Tier B on lion-vs-hawk (both ~10% defender wins).</li>
+          <li><strong>Pack focus-fire (still open):</strong> Tier A concentrates perfectly on the front victim; Tier B disperses spatially (see lions/wolves above). Lions×4 vs wolves×15 remains the largest known divergence (−95pp).</li>
+          <li>Post-calibration suite result: <strong>13/15 cases within ±5pp</strong> (mean |Δ| 7.1pp). The Calibration tab has the full table, and batch pages show a drift badge when a scenario matches a suite case.</li>
         </ul>
       </section>
 

@@ -234,10 +234,16 @@ class TierASimulator:
 
     # -- one tick -----------------------------------------------------------
 
-    def _target_weight(self, attacker: Cohort, target: Cohort, doctrine: str) -> float:
+    def _target_weight(
+        self, attacker: Cohort, target: Cohort, doctrine: str, presence_by_side: dict[int, float] | None = None
+    ) -> float:
         weight = max(target.committed_alive, 0) * target.species.surface_area_m2
         if attacker.role == "attack" and target.is_you and doctrine == "you_first":
             weight *= 20.0  # placeholder doctrine: most attackers mob 'you'
+        if target.is_you and presence_by_side is not None and self.cfg.rules.screening_factor > 0:
+            # defenders intercept a fraction of the pressure on 'you', scaled by
+            # how much of the defending side is still standing
+            weight *= 1.0 - self.cfg.rules.screening_factor * presence_by_side.get(target.side_idx, 0.0)
         return max(weight, 1e-9)
 
     def _run_tick(self, cohorts: list[Cohort], slots_matrix: list[list[int]], rng: np.random.Generator, dt: float) -> None:
@@ -254,6 +260,15 @@ class TierASimulator:
         # block hawks diving on it (and vice versa).
         occupancy: dict[tuple[int, str], float] = {}
         pending_damage: dict[int, tuple[Cohort, float, int]] = {}  # id(target) -> (target, damage, max_kills)
+
+        # defender presence per side for the screening lever (recomputed per tick)
+        presence_by_side: dict[int, float] = {}
+        if rules.screening_factor > 0:
+            for s_idx in range(len(self.cfg.sides)):
+                side_cohorts = [c for c in cohorts if c.side_idx == s_idx and not c.is_you]
+                initial = sum(c.committed_initial for c in side_cohorts)
+                alive = sum(c.committed_alive for c in side_cohorts)
+                presence_by_side[s_idx] = (alive / initial) if initial > 0 else 0.0
 
         # 2. each cohort attacks its enemies
         for a_idx, attacker in enumerate(cohorts):
@@ -277,7 +292,9 @@ class TierASimulator:
                     contact_range = a_species.reach_m + a_species.radius_m + target.species.radius_m + 1.0
                     if separation > contact_range:
                         continue
-                weight = self._target_weight(attacker, target, rules.targeting)
+                weight = self._target_weight(attacker, target, rules.targeting, presence_by_side)
+                if rules.allocation_concentration != 1.0:
+                    weight = weight**rules.allocation_concentration
                 candidates.append((target, t_idx, separation, weight))
 
             if not candidates:
@@ -340,7 +357,9 @@ class TierASimulator:
                     if attempts <= 0:
                         continue
                     attacker.ammo_remaining -= attempts
-                p_hit = a_species.p_hit_base * p_hit_modifier(separation, a_species, target.species)
+                p_hit = a_species.p_hit_base * p_hit_modifier(
+                    separation, a_species, target.species, aerial_factor=rules.aerial_targetability
+                )
                 p_hit = min(max(p_hit, 0.0), 1.0)
                 hits = _sample_hits(rng, attempts * p_hit)
                 if hits <= 0:

@@ -53,6 +53,9 @@ export function buildMemeConfig(
       arrival_spread: 0.1,
       engagement_efficiency: 1.0,
       target_switch_delay: 0.0,
+      screening_factor: 0.0,
+      aerial_targetability: 0.1,
+      allocation_concentration: 0.5,
     },
     sides: [defenderSide, ...attackerSides],
   };
@@ -80,6 +83,9 @@ export function build1v1Config(
       arrival_spread: 0.1,
       engagement_efficiency: 1.0,
       target_switch_delay: 0.0,
+      screening_factor: 0.0,
+      aerial_targetability: 0.1,
+      allocation_concentration: 0.5,
     },
     sides: [
       { name: "defenders", role: "defend", include_you: false, groups: [{ species: defender, count: defenderCount }] },

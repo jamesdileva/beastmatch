@@ -140,6 +140,9 @@ class RulesConfig(BaseModel):
     arrival_spread: float = Field(default=0.10, ge=0.0, le=1.0, description="Tier A fit parameter (calibrated vs Tier B later).")
     engagement_efficiency: float = Field(default=1.0, gt=0.0, description="Tier A fit parameter multiplying contact slots.")
     target_switch_delay: float = Field(default=0.0, ge=0.0, le=120.0, description="Tier A fit parameter (seconds): how slowly an attacker's target allocation can shift. 0 = instant reallocation.")
+    screening_factor: float = Field(default=0.0, ge=0.0, le=1.0, description="Tier A calibration lever: fraction of allocation to 'you' intercepted by defenders at full strength (scaled by defender presence). 0 = v1 behaviour.")
+    aerial_targetability: float = Field(default=0.1, ge=0.0, le=1.0, description="Tier A calibration lever: ground-melee hit factor vs flying targets. Fitted 0.1 in Sprint 7/post-v1 calibration (was hard-coded 0.25).")
+    allocation_concentration: float = Field(default=0.5, gt=0.0, le=4.0, description="Tier A calibration lever: exponent on target weights. <1 disperses allocation, >1 concentrates it. Fitted 0.5 post-v1 (was 1.0 proportional).")
 
     @model_validator(mode="after")
     def _check_overrides(self) -> RulesConfig:

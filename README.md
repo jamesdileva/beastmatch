@@ -157,6 +157,15 @@ notably Tier A rat-defender meme win rates run 57–93% above Tier B.
 Treat Tier A as trustworthy for swarm-attacker/non-rat questions,
 directional for pack-focus, aerial, and rat-defence regimes.
 
+**Post-v1 calibration levers (done, `tier-a-0.3.0`):** fitted
+`allocation_concentration=0.5` + `aerial_targetability=0.1` as defaults
+(mean |Δ| 23.7→7.6pp in fit scoring; post-adoption suite **13/15 PASS,
+mean 7.1pp**) — screening was fitted and rejected. Consequence: the
+meme solver is now flat-zero (all 36 pairs 0% defender wins, ranked by
+your survival time — rat pairs longest at ~29–34s), matching Tier B on
+every sampled meme pair. Remaining divergence: pack focus-fire
+(lion×4 vs wolves×15, −95pp). See `docs/calibration.md`.
+
 **Sprint 8 Sweeps/Formats/Caveats (done):** the attackers-allied toggle now
 works (builder splits attackers into per-species factions; configs that
 claim unallied attackers in one side are rejected), FFA format reports

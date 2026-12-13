@@ -67,3 +67,38 @@ def test_calibration_api_quick_lifecycle(tmp_path):
     latest = client.get("/api/calibration/latest").json()
     assert latest["id"] == run_id
     assert latest["results"] is not None
+
+
+def test_calibrated_defaults():
+    from beastmatch.config import RulesConfig
+
+    rules = RulesConfig()
+    assert rules.allocation_concentration == 0.5
+    assert rules.aerial_targetability == 0.1
+    assert rules.screening_factor == 0.0
+    assert rules.target_switch_delay == 0.0
+
+
+def test_aerial_targetability_direction(species_map):
+    from beastmatch.solver import build_1v1
+
+    base = build_1v1("lion", 4, "hawk", 50, preset="meme_canon")
+    wins = {}
+    for label, aerial in (("low", 0.1), ("high", 0.5)):
+        cfg = base.model_copy(deep=True)
+        cfg.rules.aerial_targetability = aerial
+        _r, summary = run_batch(cfg, species_map, base_seed=42, n_runs=20, workers=2)
+        wins[label] = summary.defender_win_rate
+    assert wins["low"] < wins["high"]
+
+
+def test_screening_protects_you(species_map):
+    base = build_meme_scenario(("hawk", "rat"))
+    base.rules.allocation_concentration = 1.0  # isolate screening from the gamma default
+    wins = {}
+    for label, screening in (("off", 0.0), ("on", 0.8)):
+        cfg = base.model_copy(deep=True)
+        cfg.rules.screening_factor = screening
+        _r, summary = run_batch(cfg, species_map, base_seed=42, n_runs=30, workers=2)
+        wins[label] = summary.defender_win_rate
+    assert wins["on"] >= wins["off"]

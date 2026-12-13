@@ -227,24 +227,25 @@ def test_tornado_small(species_map):
 
 
 def test_golden_seed_regression(species_map):
-    """Pinned outcome for tier-a-0.2.0 + R1-lite stat blocks. If this fails,
+    """Pinned outcome for tier-a-0.3.0 + R1-lite stat blocks. If this fails,
     rules OR researched stats changed: bump ENGINE_VERSION (rules) or re-pin
     with a note (stats) — never silently (see implementation.md:443).
-    Re-pinned 2026-12-12 for R1-lite: gator damage 45->70, hawk p_hit 0.6->0.45."""
+    Re-pinned post-v1 for calibrated defaults (allocation_concentration=0.5,
+    aerial_targetability=0.1; fit in docs/calibration.md)."""
     cfg = build_meme_scenario(("lion", "gorilla"))
     result = tier_a_run(cfg, species_map, run_rngs(7, 1)[0], record_timeline=False)
     assert result.outcome == "attackers_win"
-    assert result.duration_s == pytest.approx(26.5, abs=0.26)
+    assert result.duration_s == pytest.approx(23.25, abs=0.26)
     assert result.survivors_by_species == {
         "human": 0,
         "lion": 4,
-        "gorilla": 4,
-        "hawk": 34,
+        "gorilla": 5,
+        "hawk": 46,
         "gator": 10,
         "bear": 3,
         "bull": 7,
         "hunter": 1,
-        "wolf": 13,
+        "wolf": 14,
         "rat": 10000,
     }
 

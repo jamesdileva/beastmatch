@@ -1,5 +1,5 @@
 {
-  "engine_version": "tier-a-0.2.0",
+  "engine_version": "tier-a-0.3.0",
   "seed": 42,
   "n_runs_per_pair": 100,
   "preset": "meme_canon",
@@ -18,128 +18,121 @@
   "rankings": [
     {
       "defenders": [
-        "gator",
-        "rat"
-      ],
-      "win_rate": 0.94,
-      "ci_low": 0.8752303146877748,
-      "ci_high": 0.9722142547333433,
-      "outcomes": {
-        "attackers_win": 6,
-        "defenders_win": 94
-      },
-      "you_survival_mean_s": 97.555,
-      "you_survival_median_s": 99.625,
-      "duration_mean_s": 97.555,
-      "config_hash": "41965cb40dbb488ff551782b3abe7990c6081be64ee3e47bc7f37fd850730ff3",
-      "rank": 1
-    },
-    {
-      "defenders": [
-        "bull",
-        "rat"
-      ],
-      "win_rate": 0.93,
-      "ci_low": 0.8625032899347025,
-      "ci_high": 0.965681175635936,
-      "outcomes": {
-        "attackers_win": 7,
-        "defenders_win": 93
-      },
-      "you_survival_mean_s": 132.0425,
-      "you_survival_median_s": 134.75,
-      "duration_mean_s": 132.0425,
-      "config_hash": "3ea2c331498d6ff8e5a4bdc7b2fe506d89e6844940e5d87d93db87480e924d2a",
-      "rank": 2
-    },
-    {
-      "defenders": [
         "wolf",
         "rat"
       ],
-      "win_rate": 0.87,
-      "ci_low": 0.7901947810519012,
-      "ci_high": 0.9224290614158575,
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
       "outcomes": {
-        "attackers_win": 13,
-        "defenders_win": 87
+        "attackers_win": 100
       },
-      "you_survival_mean_s": 146.95,
-      "you_survival_median_s": 152.0,
-      "duration_mean_s": 146.95,
-      "config_hash": "46fe9064daced89eea3e8a5aeb2561f4b95ed79b96b685262dd8b0d345e9cb8b",
-      "rank": 3
-    },
-    {
-      "defenders": [
-        "rat",
-        "gorilla"
-      ],
-      "win_rate": 0.86,
-      "ci_low": 0.7786263961619276,
-      "ci_high": 0.914737342455351,
-      "outcomes": {
-        "attackers_win": 14,
-        "defenders_win": 86
-      },
-      "you_survival_mean_s": 143.615,
-      "you_survival_median_s": 149.0,
-      "duration_mean_s": 143.615,
-      "config_hash": "5d4d39f3bb262249cea5d5cb09db061c53d4ee43c96f378cd05f134e767fc572",
-      "rank": 4
+      "you_survival_mean_s": 34.3575,
+      "you_survival_median_s": 32.5,
+      "duration_mean_s": 34.3575,
+      "config_hash": "1deb13e8a738252a5ea2d683672da482c903571a0531e2b0a272e946a04a9777",
+      "rank": 1
     },
     {
       "defenders": [
         "rat",
         "lion"
       ],
-      "win_rate": 0.85,
-      "ci_low": 0.7671626666784216,
-      "ci_high": 0.906940968088377,
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
       "outcomes": {
-        "attackers_win": 15,
-        "defenders_win": 85
+        "attackers_win": 100
       },
-      "you_survival_mean_s": 147.8,
-      "you_survival_median_s": 155.25,
-      "duration_mean_s": 147.8,
-      "config_hash": "ba803a48dcc36d716b1b442bcffd1ca479723f9c73b33f2db21a9b052f74877e",
-      "rank": 5
+      "you_survival_mean_s": 31.93,
+      "you_survival_median_s": 30.875,
+      "duration_mean_s": 31.93,
+      "config_hash": "fd47cad217dc41e772b616edfcff01e699ff9641b0bbc0c3611f17c9ea2dd4d2",
+      "rank": 2
+    },
+    {
+      "defenders": [
+        "bull",
+        "rat"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 31.515,
+      "you_survival_median_s": 30.5,
+      "duration_mean_s": 31.515,
+      "config_hash": "87d5e7434a4a9550e6a6f4469423605142c553522ac1066c4bfb58338b5e54fc",
+      "rank": 3
     },
     {
       "defenders": [
         "bear",
         "rat"
       ],
-      "win_rate": 0.81,
-      "ci_low": 0.7222097592919214,
-      "ci_high": 0.8748534600729574,
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
       "outcomes": {
-        "attackers_win": 19,
-        "defenders_win": 81
+        "attackers_win": 100
       },
-      "you_survival_mean_s": 162.775,
-      "you_survival_median_s": 177.875,
-      "duration_mean_s": 162.775,
-      "config_hash": "3c180e2be641d0543794eadec58942d876134a3eceb2c6be4f06f56e4cd6e964",
-      "rank": 6
+      "you_survival_mean_s": 30.795,
+      "you_survival_median_s": 30.0,
+      "duration_mean_s": 30.795,
+      "config_hash": "ba5ebce398be0fcceb9d53f457966e137280b0d515dc78122a10a3f5ca646842",
+      "rank": 4
+    },
+    {
+      "defenders": [
+        "gator",
+        "rat"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 30.505,
+      "you_survival_median_s": 29.0,
+      "duration_mean_s": 30.505,
+      "config_hash": "339b962c571609da879187a3c79cf62243040531d0bcde42e6c59b3acd07d904",
+      "rank": 5
     },
     {
       "defenders": [
         "hawk",
         "rat"
       ],
-      "win_rate": 0.57,
-      "ci_low": 0.4721521169586435,
-      "ci_high": 0.6626686099947162,
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
       "outcomes": {
-        "attackers_win": 43,
-        "defenders_win": 57
+        "attackers_win": 100
       },
-      "you_survival_mean_s": 190.075,
-      "you_survival_median_s": 244.25,
-      "duration_mean_s": 190.075,
-      "config_hash": "c5102684f37a3376857ebd03ca4bd3c7b1182f7e1a68c05614a7d3228fc5bffb",
+      "you_survival_mean_s": 30.1575,
+      "you_survival_median_s": 29.5,
+      "duration_mean_s": 30.1575,
+      "config_hash": "a57c2b0e61955ea0cc174d2d819820cd88e09b2a7bf70a915c9189fd7f5ed17e",
+      "rank": 6
+    },
+    {
+      "defenders": [
+        "rat",
+        "gorilla"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 29.5725,
+      "you_survival_median_s": 29.25,
+      "duration_mean_s": 29.5725,
+      "config_hash": "bb3ed7ddb03eb0348db840947be5a0e97b891a0fe480e96df1f3db9b45435140",
       "rank": 7
     },
     {
@@ -147,22 +140,123 @@
         "hunter",
         "rat"
       ],
-      "win_rate": 0.54,
-      "ci_low": 0.44264685393523856,
-      "ci_high": 0.6343935614666815,
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
       "outcomes": {
-        "attackers_win": 46,
-        "defenders_win": 54
+        "attackers_win": 100
       },
-      "you_survival_mean_s": 186.4825,
-      "you_survival_median_s": 234.125,
-      "duration_mean_s": 186.4825,
-      "config_hash": "13d3e49a86fb61ed23f08985e6ae1ddd4c6c36001d53ed7e59b76a9be0c9a9e7",
+      "you_survival_mean_s": 28.9075,
+      "you_survival_median_s": 28.375,
+      "duration_mean_s": 28.9075,
+      "config_hash": "92387de7c8c3f644a892fbcf2d58fc3f50dc91e2603694369f9f6def8d6af9e1",
       "rank": 8
     },
     {
       "defenders": [
-        "bear",
+        "hawk",
+        "wolf"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 24.765,
+      "you_survival_median_s": 25.75,
+      "duration_mean_s": 24.765,
+      "config_hash": "70b4c4f5c91238781b681dd5111d7a2c65b90c896380faa279a33ea2def08514",
+      "rank": 9
+    },
+    {
+      "defenders": [
+        "wolf",
+        "lion"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 24.1075,
+      "you_survival_median_s": 24.625,
+      "duration_mean_s": 24.1075,
+      "config_hash": "a409479373f4e4f076fecf615f89c4421af808a049442f123aae6643b8257e8d",
+      "rank": 10
+    },
+    {
+      "defenders": [
+        "hawk",
+        "lion"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 23.755,
+      "you_survival_median_s": 24.5,
+      "duration_mean_s": 23.755,
+      "config_hash": "5d25142770f81ebf0561d405f3f0085849cf0ff93e476f42ce223cef98ff3e7f",
+      "rank": 11
+    },
+    {
+      "defenders": [
+        "gator",
+        "wolf"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 23.73,
+      "you_survival_median_s": 23.875,
+      "duration_mean_s": 23.73,
+      "config_hash": "2762fdd317c07eb7c5fe4a6585642536b6d792c9a7c4a987ed5c8a86a1f697e5",
+      "rank": 12
+    },
+    {
+      "defenders": [
+        "bull",
+        "wolf"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 23.3475,
+      "you_survival_median_s": 23.75,
+      "duration_mean_s": 23.3475,
+      "config_hash": "419ae4f2ab6b4a96f6a7e8217684454c07afec88a8021013e8714a007e9862c4",
+      "rank": 13
+    },
+    {
+      "defenders": [
+        "hawk",
+        "gator"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 23.1075,
+      "you_survival_median_s": 23.75,
+      "duration_mean_s": 23.1075,
+      "config_hash": "00916b732be34d25dcd5ccebf5a757714abd6b41a5c10def73dfc57d5a267c15",
+      "rank": 14
+    },
+    {
+      "defenders": [
+        "hawk",
         "bull"
       ],
       "win_rate": 0.0,
@@ -171,118 +265,16 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 29.9,
-      "you_survival_median_s": 29.375,
-      "duration_mean_s": 29.9,
-      "config_hash": "507283d4f083c9b6d5d3779183fc6d3e4e5daece96fbd0e82b497cc6ebdf089b",
-      "rank": 9
-    },
-    {
-      "defenders": [
-        "bear",
-        "gorilla"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 24.7875,
-      "you_survival_median_s": 25.125,
-      "duration_mean_s": 24.7875,
-      "config_hash": "adceef5a4c7d67a3c72a2d5296430454bc8d85a1c013bbf53aa8ddc5f32aeaac",
-      "rank": 10
-    },
-    {
-      "defenders": [
-        "bear",
-        "hunter"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 22.765,
-      "you_survival_median_s": 22.75,
-      "duration_mean_s": 22.765,
-      "config_hash": "8e23204a914c2bc97a3977f27cc9027195e3ffcb41bab400026835e2fcaffc92",
-      "rank": 11
-    },
-    {
-      "defenders": [
-        "bear",
-        "lion"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 26.05,
-      "you_survival_median_s": 27.125,
-      "duration_mean_s": 26.05,
-      "config_hash": "904bf1f0535da872d937d6481a1407ab3869a78131e4a3ddc1706e131f8a0039",
-      "rank": 12
-    },
-    {
-      "defenders": [
-        "bear",
-        "wolf"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 28.3725,
-      "you_survival_median_s": 29.5,
-      "duration_mean_s": 28.3725,
-      "config_hash": "2a0d3969c06bbb20574d1db18d352a583223bb586d8480caebce50ad83992888",
-      "rank": 13
-    },
-    {
-      "defenders": [
-        "bull",
-        "gorilla"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 29.1575,
-      "you_survival_median_s": 28.75,
-      "duration_mean_s": 29.1575,
-      "config_hash": "9092027ceba2ccfe58d69a671e70dbae17bd2903340dc214921de6100ad1d15b",
-      "rank": 14
-    },
-    {
-      "defenders": [
-        "bull",
-        "hunter"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 26.5825,
-      "you_survival_median_s": 26.25,
-      "duration_mean_s": 26.5825,
-      "config_hash": "dee4600b9b5c4d6c8a35bab3871341cd89b5cffba35bd380457520347f324000",
+      "you_survival_mean_s": 23.1025,
+      "you_survival_median_s": 23.625,
+      "duration_mean_s": 23.1025,
+      "config_hash": "b5d3d5cdd7e794c958084042ee0a1827e07e46f726216013e0775879c2ed5ca5",
       "rank": 15
     },
     {
       "defenders": [
-        "bull",
-        "lion"
+        "hawk",
+        "hunter"
       ],
       "win_rate": 0.0,
       "ci_low": 0.0,
@@ -290,15 +282,49 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 32.3475,
-      "you_survival_median_s": 31.875,
-      "duration_mean_s": 32.3475,
-      "config_hash": "6ac621a78965f9c0f960b525c136a36f2ac8754d6b92bfc88d67a5903e70e272",
+      "you_survival_mean_s": 22.7125,
+      "you_survival_median_s": 22.875,
+      "duration_mean_s": 22.7125,
+      "config_hash": "739be3d0a97c39a3e3aa73541a6b738804c327097bf29b60a1df372706212842",
       "rank": 16
     },
     {
       "defenders": [
-        "bull",
+        "hawk",
+        "gorilla"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 22.64,
+      "you_survival_median_s": 22.875,
+      "duration_mean_s": 22.64,
+      "config_hash": "48af46c7879225d192d10a31c52bbb079aa5891f0c51c7e7e62039d26128d908",
+      "rank": 17
+    },
+    {
+      "defenders": [
+        "wolf",
+        "gorilla"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 22.545,
+      "you_survival_median_s": 22.875,
+      "duration_mean_s": 22.545,
+      "config_hash": "188bf3cac1ef66dc4c09e8c888f20b68e0c91528eadc9ce092501eedd069055b",
+      "rank": 18
+    },
+    {
+      "defenders": [
+        "hunter",
         "wolf"
       ],
       "win_rate": 0.0,
@@ -307,15 +333,15 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 35.3675,
-      "you_survival_median_s": 34.625,
-      "duration_mean_s": 35.3675,
-      "config_hash": "57a7681caa0426277e89a01bea20357b5977e816c0eda9abb1a12db5ca53569b",
-      "rank": 17
+      "you_survival_mean_s": 22.46,
+      "you_survival_median_s": 22.25,
+      "duration_mean_s": 22.46,
+      "config_hash": "092d660a620ec46f953a2aeb34ea6de7f08e60689275febd01a663dc79fe39ac",
+      "rank": 19
     },
     {
       "defenders": [
-        "gator",
+        "hawk",
         "bear"
       ],
       "win_rate": 0.0,
@@ -324,11 +350,11 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 29.71,
-      "you_survival_median_s": 28.875,
-      "duration_mean_s": 29.71,
-      "config_hash": "69a9da5610a72b617ded5882c6213cba82bd4b814df8974071c3ae8127c4c2cd",
-      "rank": 18
+      "you_survival_mean_s": 22.415,
+      "you_survival_median_s": 22.625,
+      "duration_mean_s": 22.415,
+      "config_hash": "30ebe75551fe3a98ceb2aa73fb0db81e03e40839bf752c40f067acd8b1b8c76c",
+      "rank": 20
     },
     {
       "defenders": [
@@ -341,44 +367,10 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 34.67,
-      "you_survival_median_s": 33.75,
-      "duration_mean_s": 34.67,
-      "config_hash": "f2712b7d7411c570a2d6250fcf23a9bac3fa9a4746197fe17a48961fb98cced2",
-      "rank": 19
-    },
-    {
-      "defenders": [
-        "gator",
-        "gorilla"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 29.82,
-      "you_survival_median_s": 30.0,
-      "duration_mean_s": 29.82,
-      "config_hash": "033e09140d4f709fe20529f7e9177fb43e8871034d502b6c879c54ba8c31a885",
-      "rank": 20
-    },
-    {
-      "defenders": [
-        "gator",
-        "hunter"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 27.62,
-      "you_survival_median_s": 27.125,
-      "duration_mean_s": 27.62,
-      "config_hash": "8205ffa343a4b872d08ccf810ce944bfd2ceaf40f9453cc99728ec4edbaf5945",
+      "you_survival_mean_s": 22.2525,
+      "you_survival_median_s": 22.5,
+      "duration_mean_s": 22.2525,
+      "config_hash": "62f0a6163f5bed7b7fe75a01f5d45df21baba527aadf144f37e194fec3aa953c",
       "rank": 21
     },
     {
@@ -392,15 +384,15 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 31.315,
-      "you_survival_median_s": 31.75,
-      "duration_mean_s": 31.315,
-      "config_hash": "8b86f0fc49f8ed20c32af67222b06da32439013d6ca703876f1839ab86ff1504",
+      "you_survival_mean_s": 22.18,
+      "you_survival_median_s": 22.375,
+      "duration_mean_s": 22.18,
+      "config_hash": "9162242070a2781db028b0d311b603d950ffc8b87d2b4e27fe1774e7179dee56",
       "rank": 22
     },
     {
       "defenders": [
-        "gator",
+        "bear",
         "wolf"
       ],
       "win_rate": 0.0,
@@ -409,11 +401,130 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 32.6125,
-      "you_survival_median_s": 32.875,
-      "duration_mean_s": 32.6125,
-      "config_hash": "6ab7cfdddd2a1377a6eded9ddcf1e43c87edeb17cd58591250ab949ad4064303",
+      "you_survival_mean_s": 21.7425,
+      "you_survival_median_s": 22.0,
+      "duration_mean_s": 21.7425,
+      "config_hash": "def7eb9856b4ec059705b831cfc7307ecae0467372a307d9c66f027038faceab",
       "rank": 23
+    },
+    {
+      "defenders": [
+        "bull",
+        "lion"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.6975,
+      "you_survival_median_s": 22.25,
+      "duration_mean_s": 21.6975,
+      "config_hash": "8862af15aa0462d01663e1f441371979fedff6221a7c420015f7294a7ca90960",
+      "rank": 24
+    },
+    {
+      "defenders": [
+        "gator",
+        "gorilla"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.585,
+      "you_survival_median_s": 21.5,
+      "duration_mean_s": 21.585,
+      "config_hash": "6e0f82253a1b08ca3614dbe098eca6b8b5873420f824585e4858f970958320ce",
+      "rank": 25
+    },
+    {
+      "defenders": [
+        "gator",
+        "hunter"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.4975,
+      "you_survival_median_s": 21.5,
+      "duration_mean_s": 21.4975,
+      "config_hash": "3f9646b798bd3e5f9b2eb399853307b33c2f7f8061836d2c9b883f33f498024c",
+      "rank": 26
+    },
+    {
+      "defenders": [
+        "hunter",
+        "lion"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.495,
+      "you_survival_median_s": 21.5,
+      "duration_mean_s": 21.495,
+      "config_hash": "5f3218426d9bd8ee6c490fce269b3232dd2e2e06d0413f232f773c3d1f46425e",
+      "rank": 27
+    },
+    {
+      "defenders": [
+        "gator",
+        "bear"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.45,
+      "you_survival_median_s": 21.5,
+      "duration_mean_s": 21.45,
+      "config_hash": "9f647f6e6ef1b193a5fb92fe40c3d738943ecb17cf1e167c0e886d5548a3342a",
+      "rank": 28
+    },
+    {
+      "defenders": [
+        "bull",
+        "hunter"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.3825,
+      "you_survival_median_s": 21.25,
+      "duration_mean_s": 21.3825,
+      "config_hash": "d5c67bfe82a7e20c816c0f0dc097d931531b53e0b3fe7ecadf195ffadaf485bc",
+      "rank": 29
+    },
+    {
+      "defenders": [
+        "bull",
+        "gorilla"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 21.0475,
+      "you_survival_median_s": 21.0,
+      "duration_mean_s": 21.0475,
+      "config_hash": "d1145b4f1d5e445b294e256827ea017c05e81374821a6c2fb832f5fa10b0be92",
+      "rank": 30
     },
     {
       "defenders": [
@@ -426,129 +537,10 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 26.5625,
-      "you_survival_median_s": 27.0,
-      "duration_mean_s": 26.5625,
-      "config_hash": "fc2e295b9354e39398392cde4af70f400fef8db02fbbf070f367ab44597aa316",
-      "rank": 24
-    },
-    {
-      "defenders": [
-        "hawk",
-        "bear"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 27.1025,
-      "you_survival_median_s": 27.5,
-      "duration_mean_s": 27.1025,
-      "config_hash": "66863853de4e955fcc4bb8fc18044ec8ccf8c3f58ef45101cea0d9050909ed7f",
-      "rank": 25
-    },
-    {
-      "defenders": [
-        "hawk",
-        "bull"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 33.3125,
-      "you_survival_median_s": 34.0,
-      "duration_mean_s": 33.3125,
-      "config_hash": "501b98c080c60982084bfb58e02f14620b1b1a27639e2ea24ef3f7db05ef89d5",
-      "rank": 26
-    },
-    {
-      "defenders": [
-        "hawk",
-        "gator"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 32.16,
-      "you_survival_median_s": 31.75,
-      "duration_mean_s": 32.16,
-      "config_hash": "85d41024c115002f1623306c882cb3c904cca3eed2555c0a76d16bc635a58fc7",
-      "rank": 27
-    },
-    {
-      "defenders": [
-        "hawk",
-        "gorilla"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 28.29,
-      "you_survival_median_s": 28.125,
-      "duration_mean_s": 28.29,
-      "config_hash": "249dfaca3f46a68e22d7580ca2dd1332d608804a6ff2c228f47242b832116169",
-      "rank": 28
-    },
-    {
-      "defenders": [
-        "hawk",
-        "hunter"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 25.635,
-      "you_survival_median_s": 25.625,
-      "duration_mean_s": 25.635,
-      "config_hash": "6e1d105aab870f91d927eaea1a0289bac48d1e56d94d054eb73e19d1ce6ec85c",
-      "rank": 29
-    },
-    {
-      "defenders": [
-        "hawk",
-        "lion"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 29.3325,
-      "you_survival_median_s": 29.375,
-      "duration_mean_s": 29.3325,
-      "config_hash": "088d907e3ddb90ae3494481e29cdb87851cd58a53bd4558c440f8d181750e1ad",
-      "rank": 30
-    },
-    {
-      "defenders": [
-        "hawk",
-        "wolf"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 32.9825,
-      "you_survival_median_s": 33.0,
-      "duration_mean_s": 32.9825,
-      "config_hash": "ddc759371a8afe27b409ef0fb38af13d2dc760c6d84a2e0b47cdd74b426f3531",
+      "you_survival_mean_s": 20.965,
+      "you_survival_median_s": 21.625,
+      "duration_mean_s": 20.965,
+      "config_hash": "b0ed51d4ab6b8bc43ba6f97b1ccde84fb55177f89a7608faef22d199f7e3c6ca",
       "rank": 31
     },
     {
@@ -562,15 +554,32 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 23.285,
-      "you_survival_median_s": 23.25,
-      "duration_mean_s": 23.285,
-      "config_hash": "6e8504be25e335ae95878c32741125468f792493b695473d5124ab9184311347",
+      "you_survival_mean_s": 20.8375,
+      "you_survival_median_s": 20.75,
+      "duration_mean_s": 20.8375,
+      "config_hash": "858e411e8f83ba964042bbf4b6afd232ea12b22b84d19e7b2b6317134a70d1a0",
       "rank": 32
     },
     {
       "defenders": [
-        "hunter",
+        "bear",
+        "bull"
+      ],
+      "win_rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.03699480747600191,
+      "outcomes": {
+        "attackers_win": 100
+      },
+      "you_survival_mean_s": 20.83,
+      "you_survival_median_s": 21.25,
+      "duration_mean_s": 20.83,
+      "config_hash": "3ad32b126472828eb13b444fb556b1972d333f17edafdeca62322746de5fbe38",
+      "rank": 33
+    },
+    {
+      "defenders": [
+        "bear",
         "lion"
       ],
       "win_rate": 0.0,
@@ -579,16 +588,16 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 23.84,
-      "you_survival_median_s": 23.75,
-      "duration_mean_s": 23.84,
-      "config_hash": "274d7da69069dbca18923e8fffe9a6dc947073b6a85f07205dbee004a36db332",
-      "rank": 33
+      "you_survival_mean_s": 20.755,
+      "you_survival_median_s": 21.0,
+      "duration_mean_s": 20.755,
+      "config_hash": "3f04e188cde9973454d1c555b8334488bdaf261edc05ea20201acf406af71b2c",
+      "rank": 34
     },
     {
       "defenders": [
-        "hunter",
-        "wolf"
+        "bear",
+        "hunter"
       ],
       "win_rate": 0.0,
       "ci_low": 0.0,
@@ -596,15 +605,15 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 26.9125,
-      "you_survival_median_s": 26.875,
-      "duration_mean_s": 26.9125,
-      "config_hash": "a73d04eeaa51e951df079fefd4e36d5a835fa6af24a1e0e472782ad1eb97a4c6",
-      "rank": 34
+      "you_survival_mean_s": 20.605,
+      "you_survival_median_s": 20.75,
+      "duration_mean_s": 20.605,
+      "config_hash": "1ac496c41fc4c0cf802c4f57709d86216fd9dd728d6235ad3400a62758bc4f18",
+      "rank": 35
     },
     {
       "defenders": [
-        "wolf",
+        "bear",
         "gorilla"
       ],
       "win_rate": 0.0,
@@ -613,29 +622,12 @@
       "outcomes": {
         "attackers_win": 100
       },
-      "you_survival_mean_s": 30.14,
-      "you_survival_median_s": 30.375,
-      "duration_mean_s": 30.14,
-      "config_hash": "3a9d72129a290df7310f37c5b0d11b78602cdf8483e79fe0359cfb826e816bf4",
-      "rank": 35
-    },
-    {
-      "defenders": [
-        "wolf",
-        "lion"
-      ],
-      "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.03699480747600191,
-      "outcomes": {
-        "attackers_win": 100
-      },
-      "you_survival_mean_s": 32.4275,
-      "you_survival_median_s": 32.5,
-      "duration_mean_s": 32.4275,
-      "config_hash": "dccaeac1bbe156006aca4061583c7dad0e6ff6610e1532695f47cbfe38503583",
+      "you_survival_mean_s": 20.115,
+      "you_survival_median_s": 20.5,
+      "duration_mean_s": 20.115,
+      "config_hash": "3367fec9c259c6ea9f96a05eddf4325280984ef3dfbe20d08d591b2b9b297c46",
       "rank": 36
     }
   ],
-  "elapsed_s": 9.1371165999999
+  "elapsed_s": 3.882473300000129
 }

@@ -1,10 +1,10 @@
 {
-  "engine_version": "tier-a-0.2.0",
+  "engine_version": "tier-a-0.3.0",
   "rows": [
     {
       "case": "lionx4_vs_wolfx15",
       "notes": "known divergence candidate: Tier A pack focus-fire vs Tier B spatial slots",
-      "config_hash": "ce15c41e85ef6bf70aba7293d664ebe718a93abd3187e6f8c49ccf9aca96895b",
+      "config_hash": "890d67152d08b278b20eb51c9ed74510628371af304a8cb8dee32b6a80b1f6b3",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.05,
@@ -20,7 +20,7 @@
     {
       "case": "lionx1_vs_ratx500",
       "notes": "single big animal vs swarm at Tier A break-even scale",
-      "config_hash": "d0f4384b4a23179df21c18b07950958044e7d415185a77322d78f48b83014049",
+      "config_hash": "ba79b5fa4de718db5e6af2faf162bf97c6cbc443bdd6c6d8edfae66345060409",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -36,7 +36,7 @@
     {
       "case": "gorillax5_vs_wolfx15",
       "notes": "pack vs primates",
-      "config_hash": "ad63b792952ebcdf6049caceaa304497bd14c31dba9553ceb56b43c10086cf72",
+      "config_hash": "80fc405deb0f8b04dc36cd39d31499a2377e0dbafa4531067c9007f2aa84dc4b",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.92,
@@ -52,7 +52,7 @@
     {
       "case": "bearx3_vs_lionx4",
       "notes": "apex 1v1-ish",
-      "config_hash": "adc971f6ac2f2fa156ff249501d16b336ddd0d438767ad70e2bda5089984a961",
+      "config_hash": "a1fa78360d04c230f55350fb9efacf7fcf3fc44f7f8c7ce36d0c4649638d3813",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.03,
@@ -68,7 +68,7 @@
     {
       "case": "bullx7_vs_wolfx15",
       "notes": "",
-      "config_hash": "981ca0893dee6b9c9f4b6a3bfa68deb9a569c90ea1e59eab0f5dce19d691aacd",
+      "config_hash": "f4cd6b43fd5370ed31f4f88b090fc055de4750a6f1bf48f03e5360fe128f9b2c",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 1.0,
@@ -84,7 +84,7 @@
     {
       "case": "gatorx10_vs_bullx7",
       "notes": "armored vs armored",
-      "config_hash": "9eb548d1aedc1cd631cbb646c2933fa9a7e1fe16dcd1f4c9faef20a4f2957243",
+      "config_hash": "3e289b371ed83a9a95dd8723f4348aed54e353441a647c5e9b5c7a843636a505",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 1.0,
@@ -100,23 +100,23 @@
     {
       "case": "lionx4_vs_hawkx50",
       "notes": "aerial harassment vs ground apex (no rat/defender screen)",
-      "config_hash": "01a4afefbdb69d3f9ef8091cd80090f93b896c43144a554b4fe26fead0f67fdc",
+      "config_hash": "bd6d479e2acffcde3e4c347d7884b33ea5404b444868da541d9cc7218cbf17a5",
       "n_a": 100,
       "n_b": 20,
-      "win_rate_a": 1.0,
+      "win_rate_a": 0.1,
       "win_rate_b": 0.1,
-      "delta_pp": 90.0,
-      "abs_delta_pp": 90.0,
-      "verdict": "DRIFT",
-      "duration_a_s": 96.46,
+      "delta_pp": 0.0,
+      "abs_delta_pp": 0.0,
+      "verdict": "PASS",
+      "duration_a_s": 223.02,
       "duration_b_s": 214.64500000000004,
-      "survivor_frac_a": 0.054814814814814816,
+      "survivor_frac_a": 0.35314814814814816,
       "survivor_frac_b": 0.27870370370370373
     },
     {
       "case": "ratx500_vs_hawkx50",
       "notes": "swarm defenders vs aerial attackers",
-      "config_hash": "f942c5d0cc1bec0f4ad3ed21333480f5a976b1f4fb2695cd5b61e95843e63664",
+      "config_hash": "bd4fa2dc0d540a0531943667504ab8332ba75636f4a9d02447dc2e2b911708e2",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 1.0,
@@ -124,15 +124,15 @@
       "delta_pp": 0.0,
       "abs_delta_pp": 0.0,
       "verdict": "PASS",
-      "duration_a_s": 34.42,
+      "duration_a_s": 70.6175,
       "duration_b_s": 310.63,
-      "survivor_frac_a": 0.8583818181818182,
+      "survivor_frac_a": 0.7729636363636364,
       "survivor_frac_b": 0.3140909090909091
     },
     {
       "case": "hunterx1_vs_lionx4",
       "notes": "ranged vs apex",
-      "config_hash": "436101dad1403792d12cd314a19e315d0b8def4ab08b0e20617bca6c7accd69d",
+      "config_hash": "6c4cf44c9732ea257dc2c206550224ca0e9d6b23e062de93acd1717dc983dbe0",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -148,7 +148,7 @@
     {
       "case": "hunterx1_vs_wolfx15",
       "notes": "ranged vs pack",
-      "config_hash": "6a679888767c223b51f67980c78a1d75e178b97a22230fc8ba96607bf50683c2",
+      "config_hash": "f0325fb7ee4b730909db3154c6491d728431c3f2891867244ab2eaaf3efdc28c",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -164,7 +164,7 @@
     {
       "case": "gorillax5_vs_ratx1000",
       "notes": "swarm attackers vs big defenders",
-      "config_hash": "ca503bdb96ed564272add26da2bf42166021c1792ff2818fbec376f2520b1276",
+      "config_hash": "ae03574ac985f6af57af174fa95958cd6525c53e8050025e7a878e59626e2c6a",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -180,7 +180,7 @@
     {
       "case": "bearx3_vs_ratx1000",
       "notes": "",
-      "config_hash": "a832ed189b798d9e9a07c07d2aeddeea1aa5950c37d8c442880ffbe1c2984f27",
+      "config_hash": "188e429a5e50602f69f78445510d6ecc2683fff5fb752198f61c2beb169689a0",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -196,39 +196,7 @@
     {
       "case": "meme_hawk+rat",
       "notes": "full meme, rat-defender pair (Tier B costly: 10k agents)",
-      "config_hash": "c50917bc191e9c50cc0ebb63f606f643e438180b4edd00988f66a09e46f24ae5",
-      "n_a": 100,
-      "n_b": 20,
-      "win_rate_a": 0.57,
-      "win_rate_b": 0.0,
-      "delta_pp": 56.99999999999999,
-      "abs_delta_pp": 56.99999999999999,
-      "verdict": "DRIFT",
-      "duration_a_s": 190.075,
-      "duration_b_s": 67.55,
-      "survivor_frac_a": 0.9135627971473851,
-      "survivor_frac_b": 0.9583448890649763
-    },
-    {
-      "case": "meme_bull+rat",
-      "notes": "full meme, top Tier A pair",
-      "config_hash": "e16ec902c85aea111be57ed29e7b21000a2105cfb3a1f820433acb8fa037a2fc",
-      "n_a": 100,
-      "n_b": 20,
-      "win_rate_a": 0.93,
-      "win_rate_b": 0.0,
-      "delta_pp": 93.0,
-      "abs_delta_pp": 93.0,
-      "verdict": "DRIFT",
-      "duration_a_s": 132.0425,
-      "duration_b_s": 30.345,
-      "survivor_frac_a": 0.9459944532488115,
-      "survivor_frac_b": 0.9885350633914421
-    },
-    {
-      "case": "meme_lion+gorilla",
-      "notes": "full meme, non-rat pair (both tiers expected ~0%)",
-      "config_hash": "69bee724b635398a6f184ac588de6ab70635fb0f2a0c32ed99577a9268f2f6d2",
+      "config_hash": "a57c2b0e61955ea0cc174d2d819820cd88e09b2a7bf70a915c9189fd7f5ed17e",
       "n_a": 100,
       "n_b": 20,
       "win_rate_a": 0.0,
@@ -236,175 +204,54 @@
       "delta_pp": 0.0,
       "abs_delta_pp": 0.0,
       "verdict": "PASS",
-      "duration_a_s": 26.525,
+      "duration_a_s": 30.1575,
+      "duration_b_s": 67.55,
+      "survivor_frac_a": 0.9896236133122028,
+      "survivor_frac_b": 0.9583448890649763
+    },
+    {
+      "case": "meme_bull+rat",
+      "notes": "full meme, top Tier A pair",
+      "config_hash": "87d5e7434a4a9550e6a6f4469423605142c553522ac1066c4bfb58338b5e54fc",
+      "n_a": 100,
+      "n_b": 20,
+      "win_rate_a": 0.0,
+      "win_rate_b": 0.0,
+      "delta_pp": 0.0,
+      "abs_delta_pp": 0.0,
+      "verdict": "PASS",
+      "duration_a_s": 31.515,
+      "duration_b_s": 30.345,
+      "survivor_frac_a": 0.9842056259904913,
+      "survivor_frac_b": 0.9885350633914421
+    },
+    {
+      "case": "meme_lion+gorilla",
+      "notes": "full meme, non-rat pair (both tiers expected ~0%)",
+      "config_hash": "fc92fb940b33d965dbb3ea5035ed8bbc4eec1d0892dffccdcbcd37050f01a3c9",
+      "n_a": 100,
+      "n_b": 20,
+      "win_rate_a": 0.0,
+      "win_rate_b": 0.0,
+      "delta_pp": 0.0,
+      "abs_delta_pp": 0.0,
+      "verdict": "PASS",
+      "duration_a_s": 21.08,
       "duration_b_s": 21.990000000000002,
-      "survivor_frac_a": 0.9983072503961965,
+      "survivor_frac_a": 0.9994383914421553,
       "survivor_frac_b": 0.9992917987321712
     }
   ],
-  "fit": {
-    "candidates": [
-      {
-        "params": {},
-        "mean_abs_delta_pp": 23.733333333333334,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 57.99999999999999,
-          "meme_bull+rat": 96.0,
-          "meme_lion+gorilla": 0.0
-        }
-      },
-      {
-        "params": {
-          "arrival_spread": 0.2
-        },
-        "mean_abs_delta_pp": 24.666666666666668,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 70.0,
-          "meme_bull+rat": 98.0,
-          "meme_lion+gorilla": 0.0
-        }
-      },
-      {
-        "params": {
-          "engagement_efficiency": 0.7
-        },
-        "mean_abs_delta_pp": 22.533333333333335,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 46.0,
-          "meme_bull+rat": 90.0,
-          "meme_lion+gorilla": 0.0
-        }
-      },
-      {
-        "params": {
-          "engagement_efficiency": 1.3
-        },
-        "mean_abs_delta_pp": 24.533333333333335,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 72.0,
-          "meme_bull+rat": 94.0,
-          "meme_lion+gorilla": 0.0
-        }
-      },
-      {
-        "params": {
-          "target_switch_delay": 3.0
-        },
-        "mean_abs_delta_pp": 24.4,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 66.0,
-          "meme_bull+rat": 98.0,
-          "meme_lion+gorilla": 0.0
-        }
-      },
-      {
-        "params": {
-          "arrival_spread": 0.2,
-          "engagement_efficiency": 0.7,
-          "target_switch_delay": 3.0
-        },
-        "mean_abs_delta_pp": 22.4,
-        "max_abs_delta_pp": 98.0,
-        "per_case_abs_delta_pp": {
-          "lionx4_vs_wolfx15": 98.0,
-          "lionx1_vs_ratx500": 0.0,
-          "gorillax5_vs_wolfx15": 9.999999999999998,
-          "bearx3_vs_lionx4": 4.0,
-          "bullx7_vs_wolfx15": 0.0,
-          "gatorx10_vs_bullx7": 0.0,
-          "lionx4_vs_hawkx50": 90.0,
-          "ratx500_vs_hawkx50": 0.0,
-          "hunterx1_vs_lionx4": 0.0,
-          "hunterx1_vs_wolfx15": 0.0,
-          "gorillax5_vs_ratx1000": 0.0,
-          "bearx3_vs_ratx1000": 0.0,
-          "meme_hawk+rat": 44.0,
-          "meme_bull+rat": 90.0,
-          "meme_lion+gorilla": 0.0
-        }
-      }
-    ],
-    "best_params": {
-      "arrival_spread": 0.2,
-      "engagement_efficiency": 0.7,
-      "target_switch_delay": 3.0
-    },
-    "fit_n_a": 50
-  },
+  "fit": null,
   "summary": {
     "cases": 15,
-    "pass_count": 10,
-    "mean_abs_delta_pp": 23.066666666666666,
+    "pass_count": 13,
+    "mean_abs_delta_pp": 7.066666666666666,
     "max_abs_delta_pp": 95.0
   },
   "n_a": 100,
   "n_b": 20,
   "seed": 42,
   "quick": false,
-  "elapsed_s": 738.8698394999992
+  "elapsed_s": 675.1580121000006
 }

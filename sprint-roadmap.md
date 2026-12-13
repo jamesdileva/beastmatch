@@ -61,8 +61,9 @@ Sprint 8 Sweeps/Sensitivity/Formats (done: sweep UI/API, Builder, FFA +
 last-species, allied toggle via factions, caveats Info Panel) →
 Sprint 9 Polish & Release (done — **v1.0.0 tagged**).
 
-**Post-v1 backlog (priority order):** (1) calibration levers — Tier A
-screening factor, aerial targetability model, allocation dispersion;
+**Post-v1 backlog (priority order):** (1) calibration levers — DONE
+post-v1 (`tier-a-0.3.0`: allocation γ=0.5 + aerial 0.1 adopted, mean |Δ|
+23.7→7.1pp, 13/15 PASS; screening fitted+rejected; pack focus-fire remains);
 (2) R2 research: remaining species/stats + low-confidence stats flagged by
 sensitivity; (3) true clean-VM install test before wider distribution;
 (4) roster expansion R3 (needs terrain work for aquatic species);

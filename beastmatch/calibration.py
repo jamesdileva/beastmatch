@@ -22,11 +22,14 @@ from beastmatch.tier_b import tier_b_run
 
 FIT_CANDIDATES: list[dict] = [
     {},
-    {"arrival_spread": 0.2},
-    {"engagement_efficiency": 0.7},
-    {"engagement_efficiency": 1.3},
-    {"target_switch_delay": 3.0},
-    {"arrival_spread": 0.2, "engagement_efficiency": 0.7, "target_switch_delay": 3.0},
+    {"screening_factor": 0.5},
+    {"screening_factor": 0.8},
+    {"aerial_targetability": 0.1},
+    {"aerial_targetability": 0.5},
+    {"allocation_concentration": 0.5},
+    {"allocation_concentration": 2.0},
+    {"allocation_concentration": 0.5, "aerial_targetability": 0.1},
+    {"allocation_concentration": 0.5, "aerial_targetability": 0.1, "screening_factor": 0.5},
 ]
 
 

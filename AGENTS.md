@@ -58,8 +58,8 @@ Sprint 6 Live Arena (done: WS streaming + Canvas SPA, render spike PASS) →
 Sprint 7 Calibration A↔B (done: 10/15 PASS ±5pp, fit rejected, residual
 divergences in `docs/calibration.md`) → Sprint 8 Sweeps/Formats (done:
 sweep UI/API, Builder, FFA + allied toggle, caveats Info Panel) →
-Sprint 9 Polish & Release (done — **v1.0.0 tagged**). Post-v1 backlog is
-in the roadmap Status section (calibration levers first). See roadmap
+Sprint 9 Polish & Release (done — **v1.0.0 tagged**). Post-v1: calibration
+levers done (`tier-a-0.3.0`, 13/15 PASS); next is R2 research. See roadmap
 Status for detail. Repo:
 See roadmap Status for detail. Repo:
 https://github.com/jamesdileva/beastmatch

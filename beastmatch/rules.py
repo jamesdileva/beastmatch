@@ -83,16 +83,18 @@ def morale_break_fraction(resolve: float, break_threshold: float) -> float:
     return break_threshold * (0.25 + 0.75 * min(max(resolve, 0.0), 1.0))
 
 
-def p_hit_modifier(distance_m: float, attacker: ResolvedSpecies, target: ResolvedSpecies) -> float:
+def p_hit_modifier(distance_m: float, attacker: ResolvedSpecies, target: ResolvedSpecies, aerial_factor: float = 0.25) -> float:
     """Multiplicative hit-probability modifiers beyond the species base.
 
     Placeholder models, to be refined by research/calibration sprints:
     - ground melee vs a flyer: prey is only low during part of its cycle;
     - ranged: accuracy falls with range and vs small/fast/flying targets.
+    Tier A passes its `aerial_targetability` fit lever as `aerial_factor`;
+    Tier B uses the default (its low/high dive gating is geometric).
     """
     modifier = 1.0
     if target.can_fly and not attacker.can_fly and not attacker.is_ranged:
-        modifier *= 0.25
+        modifier *= aerial_factor
     if attacker.is_ranged:
         eff = max(attacker.effective_range_m, 1.0)
         modifier *= eff / (eff + 0.5 * max(distance_m, 0.0))
